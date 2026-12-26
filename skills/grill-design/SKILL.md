@@ -8,10 +8,10 @@ Run a `/grilling` session, using the `/prototype` skill — each question is ask
 - Each round, build 5 radically different prototypes of the current design
   question into one live mocked app: one standalone HTML file (Artifact
   tool), updated in place each round.
-- The mocked app sits beside a **mixer**: a collapsible side sheet that is
-  the control panel for the whole design. It switches screens and variants,
-  swaps parts between variants, loads test data that can break a layout, and
-  tunes each token live. Build it from
+- The mocked app sits beside a **mixer**: a collapsible side sheet with one
+  live control for each dimension of the design that is still open. You
+  choose the dimensions: the ones that carry the feel of this design and
+  move this user to a verdict fastest. Build it from
   [`references/mixer.html`](references/mixer.html) as
   [`references/MIXER.md`](references/MIXER.md) describes.
 - Before you show a round, run a screenshot loop: capture each variant under
