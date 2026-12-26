@@ -8,10 +8,17 @@ Run a `/grilling` session, using the `/prototype` skill — each question is ask
 - Each round, build 5 radically different prototypes of the current design
   question into one live mocked app: one standalone HTML file (Artifact
   tool), updated in place each round.
-- A floating bottom-right draggable picker names each design; ←/→ arrows
-  switch between them, restyling the mocked app live. When the design has
-  meaningful states (an inbox: full vs empty), add picker buttons that toggle
-  the mock between them.
+- The mocked app sits beside a **mixer**: a collapsible side sheet that is
+  the control panel for the whole design. It switches screens and variants,
+  swaps parts between variants, loads test data that can break a layout, and
+  tunes each token live. Build it from
+  [`references/mixer.html`](references/mixer.html) as
+  [`references/MIXER.md`](references/MIXER.md) describes.
+- Before you show a round, run a screenshot loop: capture each variant under
+  each test-data option, look at the captures, and repair each fault. Show
+  the round when a full pass is clean, and name the faults that stay.
+- The user answers in words or pastes the mixer's settings text. Each
+  verdict becomes the mixer's new default, and the next round hangs off it.
 - The grilling walks down the visual design tree, each verdict zooming in
   one level: the overall design, then component groups, then individual
   components — until the user has designed the entire feature in detail.
