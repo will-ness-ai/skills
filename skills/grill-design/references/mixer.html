@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design mixer</title>
+<!--
+  MIXER TEMPLATE. The engine (blocks marked ENGINE) stays as it is.
+  Replace the five blocks marked FILL with the design in question:
+    FILL 1  tokens and the CSS of the mocked app
+    FILL 2  the round, screens, variants, palettes, defaults
+    FILL 3  test data
+    FILL 4  one template function for each variant, and what plays
+    FILL 5  the sections of the mixer: the dimensions you chose for this design
+  The demo content is a small inbox, and its sections are examples. Delete both.
+-->
+<style>
+/* ===== FILL 1: tokens. Each value the user can tune is a custom property.
+   Start each selector of the mock at .screen. Engine names start with mx-. ===== */
+:root{--bg:#f4f1ea;--fg:#1c1b19;--card:#ffffff;--accent:#e5484d;--line:#1c1b19;
+  --font:system-ui;--ts:1;--bk:1;--rk:1;--sp:1}
+.screen{height:100%;overflow:auto;background:var(--bg);color:var(--fg);font-family:var(--font),sans-serif;
+  font-size:calc(15px*var(--ts));padding:calc(1.6em*var(--sp));display:flex;flex-direction:column;gap:calc(1em*var(--sp))}
+.screen[data-shadow=hard]{--shadow:calc(.25em*var(--bk)) calc(.25em*var(--bk)) 0 var(--line)}
+.screen[data-shadow=soft]{--shadow:0 .5em 1.4em #0003}
+.screen[data-shadow=none]{--shadow:none}
+/* Sizes are a base value times a multiplier, so one slider moves every element in proportion. */
+.screen .s{background:var(--card);border:calc(1.5px*var(--bk)) solid var(--line);border-radius:calc(.8em*var(--rk));box-shadow:var(--shadow)}
+.screen h1{font-size:1.8em;line-height:1.1}
+.screen .bar{display:flex;justify-content:space-between;align-items:center;gap:1em}
+.screen .btn{background:var(--accent);color:#fff;font:inherit;font-weight:700;padding:.5em 1em;border:calc(1.5px*var(--bk)) solid var(--line);border-radius:calc(.6em*var(--rk))}
+.screen .rows{display:flex;flex-direction:column}
+.screen .rows .item{display:flex;gap:.8em;align-items:center;padding:calc(.8em*var(--sp)) 1em;border-bottom:1px solid color-mix(in srgb,var(--line) 20%,transparent)}
+.screen .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(13em,1fr));gap:calc(1em*var(--sp))}
+.screen .cards .item{padding:calc(1em*var(--sp));display:flex;flex-direction:column;gap:.5em}
+.screen .item b{display:block}.screen .item p{opacity:.75;min-width:0}
+.screen .dot{width:2.2em;height:2.2em;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.screen .empty{flex:1;display:grid;place-content:center;justify-items:center;gap:1em;text-align:center}
+.screen .empty.loud{background:var(--accent);color:#fff;border-radius:calc(.8em*var(--rk))}
+.screen .empty.loud h1{font-size:3.4em}
+@keyframes pop{from{scale:.6;opacity:0}}
+/* The engine puts .enter on .screen only for a new screen, a new variant, or a replay. */
+.screen.enter:not([data-anim=none]) .s{animation:pop .35s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(var(--i,0)*40ms)}
+@media (prefers-reduced-motion:reduce){.screen *{animation:none!important}}
+
+/* ===== ENGINE: stage and mixer. No design token reaches these rules. ===== */
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#0e0e12;font-family:system-ui,sans-serif;overflow:hidden;--sheet:0px}
+body.mx-open{--sheet:340px}
+.mx-stage{position:fixed;top:0;left:0;bottom:58px;right:var(--sheet);container-type:size;display:grid;place-items:center;transition:right .25s}
+body.mx-open .mx-stage{bottom:0}
+.mx-frame{width:min(94cqw,calc(90cqh*16/10));aspect-ratio:16/10;border-radius:14px;overflow:hidden;box-shadow:0 0 0 7px #000,0 20px 60px #0009}
+body[data-device=phone] .mx-frame{width:min(94cqw,calc(92cqh*9/19));aspect-ratio:9/19;border-radius:26px}
+#sheet{position:fixed;top:0;right:0;bottom:0;width:340px;max-width:100vw;background:#17171c;color:#e4e4ea;font:500 12.5px/1.35 system-ui,sans-serif;transform:translateX(100%);transition:transform .25s;z-index:99;display:flex;flex-direction:column;border-left:1px solid #ffffff26}
+body.mx-open #sheet{transform:none}
+@media (max-width:860px){body.mx-open{--sheet:0px}}
+#sheet header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid #ffffff1f}
+#sheet header b{font-size:14px;flex:1}
+#sheet header small{color:#9a9aa6;font-weight:500}
+.mx-scroll{flex:1;overflow-y:auto;padding-bottom:12px}
+#ask{display:grid;gap:4px;padding:10px 14px;border-bottom:1px solid #ffffff14}
+#ask:empty{display:none}
+#ask button{text-align:left;display:grid;gap:2px;background:#22222b}
+#ask span{color:#9a9aa6;font-size:11.5px}
+#sheet details{border-bottom:1px solid #ffffff14}
+#sheet summary{cursor:pointer;padding:10px 14px;font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#b9b9c6;list-style:none;display:flex;justify-content:space-between}
+#sheet summary::after{content:"+";color:#777}
+#sheet details[open] summary::after{content:"–"}
+.mx-body{padding:2px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.mx-ctl{display:flex;flex-direction:column;gap:5px}
+.mx-off>:first-child{opacity:.35}
+.mx-go{display:none}
+#sheet .mx-off .mx-go{display:block;margin-top:3px;padding:0;background:none;color:#9a9aa6;font-size:11px;text-decoration:underline}
+.mx-lab{color:#9a9aa6;font-size:11.5px;display:flex;justify-content:space-between}
+.mx-seg{display:flex;flex-wrap:wrap;gap:4px}
+.mx-seg button{flex:1 1 auto}
+#sheet button,#mini button{font:inherit;color:#e4e4ea;background:#2a2a33;border:0;border-radius:7px;padding:6px 9px;cursor:pointer}
+#sheet button:hover,#mini button:hover{background:#383844}
+#sheet :is(button,input,select,textarea):focus-visible,#mini button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+#sheet button[aria-pressed=true],#sheet .mx-main{background:#fff;color:#111}
+#sheet button:disabled{opacity:.35;cursor:default}
+#vars{display:grid;gap:4px}
+#vars button{text-align:left;display:flex;gap:8px}
+#vars i{font-style:normal;opacity:.55;width:1em}
+#sheet input[type=range]{width:100%;accent-color:#fff;margin:0}
+#sheet select,#sheet textarea,#note{width:100%;font:inherit;color:#e4e4ea;background:#2a2a33;border:0;border-radius:7px;padding:7px 8px}
+#sheet textarea{font:11px/1.35 ui-monospace,monospace;height:96px;resize:vertical}
+#pals{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#pals button{padding:4px;display:flex;flex-direction:column;gap:4px;font-size:10.5px;text-align:center}
+.mx-sw{height:26px;border-radius:5px;display:flex;align-items:flex-end;justify-content:center;gap:2px;padding:3px}
+.mx-sw i{width:8px;height:8px;border-radius:50%;border:1px solid #0008}
+.mx-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px}
+.mx-cols label{display:flex;flex-direction:column;gap:3px;font-size:10.5px;color:#9a9aa6;text-align:center}
+.mx-cols input{width:100%;height:28px;padding:0;border:0;background:none;cursor:pointer}
+#sheet footer{border-top:1px solid #ffffff26;padding:10px 14px;display:flex;flex-direction:column;gap:8px;max-height:60%;overflow-y:auto}
+.mx-send{display:flex;gap:6px}
+.mx-send button{flex:none}
+#sheet footer details{border:0}
+#sheet footer summary{padding:2px 0}
+#more[open]{display:flex;flex-direction:column;gap:6px}
+#cmp{display:none;gap:16px;place-content:center;justify-items:center}
+body.mx-cmp #cmp{display:grid}
+body.mx-cmp .mx-frame{display:none}
+.mx-pane{cursor:pointer;display:grid;gap:6px;justify-items:center;color:#e4e4ea;font:600 12px/1.2 system-ui,sans-serif}
+.mx-pane .screen{pointer-events:none;text-align:left;box-shadow:0 0 0 6px #000}
+.mx-pane[aria-current=true] .screen{box-shadow:0 0 0 6px #fff}
+.mx-two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#slots div{display:flex;flex-direction:column;gap:3px;min-width:0}
+#slots button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#slots small{display:block;font-size:10px;font-weight:500;opacity:.7;overflow:hidden;text-overflow:ellipsis}
+#slots .mx-sv{font-size:10.5px;padding:3px;background:none;color:#9a9aa6;text-decoration:underline}
+.mx-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mx-hint{color:#8a8a96;font-size:11px;padding:10px 14px 0}
+#msg{padding:0}
+kbd{background:#2a2a33;border-radius:4px;padding:1px 5px;font:inherit}
+#mini{position:fixed;right:14px;bottom:10px;z-index:98;background:#17171c;color:#e4e4ea;font:600 12.5px/1.2 system-ui,sans-serif;border-radius:12px;padding:6px;box-shadow:0 0 0 1px #fff3;display:flex;align-items:center;gap:6px}
+body.mx-open #mini{display:none}
+#mini span{min-width:150px;text-align:center}
+#mini #openb{background:#fff;color:#111}
+</style>
+</head>
+<body class="mx-open">
+<div class="mx-stage"><div class="mx-frame"><div class="screen" id="app"></div></div><div id="cmp"></div></div>
+<div id="mini"><button data-step="-1" aria-label="Previous variant">←</button><span id="mname"></span><button data-step="1" aria-label="Next variant">→</button><button id="openb">Mixer</button></div>
+<aside id="sheet" aria-label="Design mixer">
+  <header><b>Mixer <small id="hname"></small></b><button id="closeb" aria-label="Hide the mixer">Hide ›</button></header>
+  <div class="mx-scroll"><div id="ask"></div><div id="secs"></div>
+    <p class="mx-hint"><kbd>1</kbd>–<kbd>9</kbd> screen, <kbd>←</kbd> <kbd>→</kbd> variant, <kbd>C</kbd> compare, <kbd>R</kbd> replay, <kbd>Z</kbd> undo, <kbd>M</kbd> mixer</p></div>
+  <footer>
+    <div class="mx-ctl"><span class="mx-lab">Snapshots: save a mix, then compare</span><div id="slots"></div></div>
+    <div class="mx-two"><button data-cmp="variants">Compare variants</button><button data-cmp="snapshots">Compare snapshots</button></div>
+    <div class="mx-row"><button data-act="undo" id="undob">Undo</button><button data-act="reset">Reset</button><button data-act="random">Surprise me</button></div>
+    <div class="mx-send"><input id="note" placeholder="Note for the agent" aria-label="Note for the agent"><button data-act="copy" id="copyb" class="mx-main">Copy the verdict</button></div>
+    <details id="more"><summary>Settings text</summary><textarea id="json" spellcheck="false" aria-label="Settings as text"></textarea><button data-act="load">Apply the text</button><p id="msg" class="mx-hint" role="status"></p></details>
+  </footer>
+</aside>
+<script>
+/* ===== ENGINE: control kinds. `at` (optional) names where a control has an effect, for example
+   {screen:'inbox'} or {screen:'inbox',variant:[0,2]}. In other places the control is dimmed and offers a jump. ===== */
+const seg=(k,l,o,at)=>({k,l,t:'seg',o,at}),rng=(k,l,min,max,step,at)=>({k,l,t:'range',min,max,step,at}),sel=(k,l,o,at)=>({k,l,t:'select',o,at});
+const variants=()=>({t:'variants'}),palettes=()=>({t:'palettes'}),colors=(o,at)=>({t:'colors',o,at}),html=(h,at)=>({t:'html',h,at});
+
+/* ===== FILL 2: the round, screens, variants, palettes, defaults ===== */
+const ROUND={id:'demo-1',                                                // a new id each round drops the mix stored by the round before
+ ask:[{q:'Rows or cards for the inbox?',pick:'Rows',go:{screen:'inbox'}},
+      {q:'How loud is the empty state?',pick:'Quiet',go:{screen:'empty'}}]};
+const VARIANTS={inbox:['Rows','Cards'],empty:['Quiet','Loud']};          // screen -> names of its variants
+const PAL={
+ Paper:{bg:'#f4f1ea',fg:'#1c1b19',card:'#ffffff',accent:'#e5484d',line:'#1c1b19'},
+ Night:{bg:'#15161c',fg:'#f2f2f5',card:'#23252e',accent:'#7c8cff',line:'#000000'},
+ Clay:{bg:'#e9c9a8',fg:'#2b1a10',card:'#fff6ea',accent:'#1f7a5c',line:'#2b1a10'}};
+const COL=['bg','fg','card','accent','line'];                            // settings that are colours
+const VARS={font:'--font',ts:'--ts',bk:'--bk',rk:'--rk',sp:'--sp'};      // settings that set one custom property
+const ATTR=['shadow','anim'];                                            // settings that set data-<name> on .screen
+const READ=[];                                                           // settings a script of the mock reads from S when it runs (speed, sound)
+// Every other setting changes the markup, so a change draws the screen again.
+const VIEW=['screen','device','copy','items'];                           // what the user looks at, not the design: snapshots, Reset, Surprise me and Undo keep these
+const DEF={screen:'inbox',variant:{inbox:0,empty:0},device:'desktop',copy:'short',items:4,avatar:'on',
+ pal:'Paper',...PAL.Paper,font:'system-ui',ts:1,bk:1,rk:1,sp:1,shadow:'hard',anim:'pop'};   // the mix you recommend: the page opens on it
+
+/* ===== FILL 3: test data. Each option here must be able to break a layout. ===== */
+const WHO=['Ada','Grace','Linus','Margaret'];
+const COPY={short:['Lunch?','Release notes','Invoice 204'],long:['Can we move the planning session to a day when the full team is in the office?','Release notes for the version that changes how the import step reads dates','Invoice 204 is late again and the supplier asks for an answer today']};
+const data=()=>({rows:Array.from({length:S.items},(_,i)=>({who:WHO[i%4],text:COPY[S.copy][i%3]}))});
+
+/* ===== FILL 4: one function for each variant, in the order of VARIANTS ===== */
+const dot=r=>S.avatar==='on'?`<span class="dot">${r.who[0]}</span>`:'';
+const head='<div class="bar"><h1>Inbox</h1><button class="btn">New message</button></div>';
+const T={
+ inbox:[
+  d=>`${head}<div class="rows s">${d.rows.map(r=>`<div class="item">${dot(r)}<div><b>${r.who}</b><p>${r.text}</p></div></div>`).join('')}</div>`,
+  d=>`${head}<div class="cards">${d.rows.map((r,i)=>`<div class="item s" style="--i:${i}">${dot(r)}<b>${r.who}</b><p>${r.text}</p></div>`).join('')}</div>`],
+ empty:[
+  d=>`${head}<div class="empty"><p>No messages.</p><button class="btn">New message</button></div>`,
+  d=>`<div class="empty loud"><h1>All clear</h1><button class="btn" style="background:var(--card);color:var(--fg)">New message</button></div>`]};
+// setting -> what to play when the user changes it, so a choice that happens in time shows itself. PLAY.replay replaces the R key.
+const PLAY={anim:()=>render(true)};
+
+/* ===== FILL 5: the sections of the mixer. [title, open at start, controls] ===== */
+const inbox={screen:'inbox'},onoff=[['on','On'],['off','Off']];
+const SEC=[
+ ['Screen',1,[seg('screen','Screen',[['inbox','Inbox'],['empty','Empty']]),variants(),seg('device','Show',[['desktop','Desktop'],['phone','Phone']])]],
+ ['Test data',1,[seg('copy','Message length',[['short','Short'],['long','Long']],inbox),seg('items','Messages',[[1,'1'],[4,'4'],[14,'14']],inbox)]],
+ ['Colour',1,[palettes(),colors([['bg','Back'],['fg','Text'],['card','Card'],['accent','Accent'],['line','Outline']])]],
+ ['Type',0,[sel('font','Font',[['system-ui','System'],['Georgia','Serif'],['ui-monospace','Mono']]),rng('ts','Text size',.8,1.3,.01)]],
+ ['Shape',0,[rng('bk','Outline weight',0,3,.05),rng('rk','Corner roundness',0,2.5,.05),rng('sp','Spacing',.5,1.8,.05),seg('shadow','Shadow',[['hard','Hard'],['soft','Soft'],['none','None']],inbox)]],
+ ['Parts',0,[seg('avatar','Sender avatar',onoff,inbox)]],
+ ['Motion',0,[seg('anim','Entrance',[['none','None'],['pop','Pop']],inbox),html('<button data-act="replay">Replay <kbd>R</kbd></button>')]]];
+// "Surprise me" draws each of these from its control. [key,min,max] narrows a slider.
+const RANDOM=['pal','font',['bk',.5,2.5],['rk',0,2],['sp',.7,1.4],'shadow'];
+
+/* ===== ENGINE ===== */
+const $=s=>document.querySelector(s),clone=o=>JSON.parse(JSON.stringify(o));
+const SCREENS=Object.keys(VARIANTS);
+let S=clone(DEF),shown='',byKey=false,cmp='';  // S is the one settings object
+const slots=[null,null,null,null],past=[],CT={},CS=[];
+const live=k=>k in VARS||COL.includes(k)||ATTR.includes(k)||READ.includes(k);
+const view=s=>Object.fromEntries(VIEW.map(k=>[k,s[k]]));
+const design=s=>{const o=clone(s);VIEW.forEach(k=>delete o[k]);return JSON.stringify(o)};
+const fits=c=>!c.at||Object.entries(c.at).every(([k,v])=>[].concat(v).includes(k==='variant'?S.variant[S.screen]:S[k]));
+const go=at=>{for(const [k,v] of Object.entries(at)){const x=[].concat(v)[0];if(k==='variant')S.variant[S.screen]=x;else S[k]=x}apply(true)};
+const ctl=c=>{const n=CS.push(c)-1;let h;
+  if(c.o&&c.t!=='colors')c.o=c.o.map(o=>Array.isArray(o)?o:[o,o]);
+  if(c.k)CT[c.k]=c;
+  if(c.t==='html')h=`<div>${c.h}</div>`;
+  else if(c.t==='variants')h='<div class="mx-ctl"><span class="mx-lab">Variant <span><kbd>←</kbd> <kbd>→</kbd></span></span><div id="vars"></div></div>';
+  else if(c.t==='palettes'){CT.pal={l:'Palette'};h='<div class="mx-ctl"><span class="mx-lab">Palette</span><div id="pals"></div></div>'}
+  else if(c.t==='colors'){c.o.forEach(([k,l])=>CT[k]={l});h=`<div class="mx-cols">${c.o.map(([k,l])=>`<label><input type="color" data-k="${k}">${l}</label>`).join('')}</div>`}
+  else if(c.t==='seg')h=`<div class="mx-ctl"><span class="mx-lab">${c.l}</span><div class="mx-seg">${c.o.map((o,i)=>`<button data-k="${c.k}" data-i="${i}">${o[1]}</button>`).join('')}</div></div>`;
+  else if(c.t==='range')h=`<label class="mx-ctl"><span class="mx-lab">${c.l}<output data-o="${c.k}"></output></span><input type="range" data-k="${c.k}" min="${c.min}" max="${c.max}" step="${c.step}"></label>`;
+  else h=`<label class="mx-ctl"><span class="mx-lab">${c.l}</span><select data-k="${c.k}">${c.o.map((o,i)=>`<option value="${i}">${o[1]}</option>`).join('')}</select></label>`;
+  return `<div data-c="${n}">${h}${c.at?`<button class="mx-go" data-go="${n}">No effect here. Show where it has one.</button>`:''}</div>`};
+$('#secs').innerHTML=SEC.map(([t,open,cs])=>`<details${open?' open':''}><summary>${t}</summary><div class="mx-body">${cs.map(ctl).join('')}</div></details>`).join('');
+$('#ask').innerHTML=ROUND.ask.map((a,i)=>`<button data-ask="${i}"><b>${i+1}. ${a.q}</b><span>Recommended: ${a.pick}</span></button>`).join('');
+
+const valid=(k,v)=>{const c=CT[k];
+  if(k==='screen')return SCREENS.includes(v);
+  if(k==='pal')return v==='Custom'||v in PAL;
+  if(COL.includes(k))return /^#[0-9a-f]{6}$/i.test(v);
+  if(c&&c.t==='range')return typeof v==='number'&&v>=c.min&&v<=c.max;
+  if(c&&c.o)return c.o.some(o=>o[0]===v);
+  return typeof v===typeof DEF[k]};
+// Returns [settings, names it ignored]. A setting with an unknown name or a value its control cannot show keeps its default.
+function clean(o){const s=clone(DEF),bad=[];
+  for(const [k,v] of Object.entries(o||{})){
+    if(k==='variant')for(const [sc,n] of Object.entries(v||{})){if(VARIANTS[sc]&&Number.isInteger(n)&&n>=0&&n<VARIANTS[sc].length)s.variant[sc]=n;else bad.push('variant.'+sc)}
+    else if(k in DEF&&valid(k,v))s[k]=v;else bad.push(k)}
+  return [s,bad]}
+function set(k,v,quiet){S[k]=v;if(k==='pal')Object.assign(S,PAL[v]);else if(COL.includes(k))S.pal='Custom';apply(!live(k));if(!quiet&&PLAY[k])PLAY[k]()}
+// For the screenshot loop. mix({copy:'long'}) changes the mix in view; mix.fresh({...}) starts from the default. Both return the names they ignored.
+function mix(o={}){if(o.pal in PAL)o={...PAL[o.pal],...o};const [s,bad]=clean({...S,...o,variant:{...S.variant,...o.variant}});S=s;apply(true);return bad}
+mix.fresh=o=>{S=clone(DEF);return mix(o)};
+mix.compare=m=>{cmp=m||'';apply(false)};            // 'variants' or 'snapshots': all of them in one capture; no argument ends it
+function apply(draw){const r=document.documentElement.style,sc=$('#app');
+  COL.forEach(k=>r.setProperty('--'+k,S[k]));
+  Object.entries(VARS).forEach(([k,v])=>r.setProperty(v,S[k]));
+  ATTR.forEach(k=>sc.dataset[k]=S[k]);
+  document.body.dataset.device=S.device;
+  if(draw)render();sync();compare()}
+const paint=el=>{COL.forEach(k=>el.style.setProperty('--'+k,S[k]));Object.entries(VARS).forEach(([k,v])=>el.style.setProperty(v,S[k]));
+  ATTR.forEach(k=>el.dataset[k]=S[k]);el.innerHTML=T[S.screen][S.variant[S.screen]](data())};
+// Side by side: each variant of the screen in view, or the mix in view beside each snapshot. Each pane is the frame at a smaller scale.
+function compare(){const st=$('.mx-stage'),sc=S.screen,phone=S.device==='phone',ar=phone?9/19:16/10;
+  document.body.classList.toggle('mx-cmp',!!cmp);
+  document.querySelectorAll('[data-cmp]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.cmp===cmp);if(b.dataset.cmp==='snapshots')b.disabled=!slots.some(Boolean)});
+  if(!cmp)return $('#cmp').innerHTML='';
+  const W=st.clientWidth,H=st.clientHeight,fw=Math.min(.94*W,(phone?.92:.9)*H*ar),fh=fw/ar;
+  const list=cmp==='variants'?VARIANTS[sc].map((n,i)=>[n,{...S,variant:{...S.variant,[sc]:i}},`data-var="${i}"`,i===S.variant[sc]])
+    :[['The mix in view',S,'',true],...slots.map((s,i)=>s&&['Snapshot '+'ABCD'[i],{...s,...view(S)},`data-slot="${i}"`,false]).filter(Boolean)];
+  const n=list.length,cols=n>3?Math.ceil(n/2):n,rows=Math.ceil(n/cols),z=Math.min((W-16*(cols+1))/cols/fw,(H-40*rows-16)/rows/fh);
+  $('#cmp').style.gridTemplateColumns=`repeat(${cols},auto)`;
+  $('#cmp').innerHTML=list.map(([t,,d,on])=>`<div class="mx-pane" ${d} aria-current="${on}"><span>${t}</span><div class="screen" style="width:${fw}px;height:${fh}px;zoom:${z}"></div></div>`).join('');
+  const now=S;$('#cmp').querySelectorAll('.screen').forEach((el,i)=>{S=list[i][1];paint(el)});S=now}
+$('#cmp').addEventListener('click',e=>{const d=(e.target.closest('.mx-pane')||{}).dataset;if(!d)return;cmp='';
+  if(d.var)S.variant[S.screen]=+d.var;else if(d.slot){keep();S={...clone(slots[d.slot]),...view(S)}}apply(true)});
+addEventListener('resize',compare);
+// A redraw of the same screen and variant keeps the scroll position (also of each [data-keep="name"] element) and plays no entrance.
+function render(play){const sc=S.screen,v=S.variant[sc],a=$('#app'),same=shown===sc+v,ys={'':a.scrollTop};
+  a.querySelectorAll('[data-keep]').forEach(e=>ys[e.dataset.keep]=e.scrollTop);
+  a.classList.toggle('enter',play===true||!same);
+  a.innerHTML=T[sc][v](data());shown=sc+v;
+  if(same){a.scrollTop=ys[''];a.querySelectorAll('[data-keep]').forEach(e=>e.scrollTop=ys[e.dataset.keep]||0)}
+  try{history.replaceState(null,'','#'+sc+'-'+(v+1))}catch{}}
+const flat=s=>{const o={...s};delete o.variant;SCREENS.forEach(k=>o['variant of '+k]=VARIANTS[k][s.variant[k]]);return o};
+const changed=s=>{const a=flat(s),b=flat(DEF);
+  return Object.keys(a).filter(k=>!VIEW.includes(k)&&a[k]!==b[k]&&!(COL.includes(k)&&s.pal!=='Custom')).map(k=>`${(CT[k]&&CT[k].l)||k}: ${a[k]} (default ${b[k]})`)};
+// The verdict: what the user changed, their note, then the full settings on one line. "Apply the text" reads the {...} part and the note.
+const verdict=()=>`Changed from the default: ${changed(S).join('; ')||'nothing'}\nNote: ${$('#note').value.trim()||'none'}\n${JSON.stringify(S)}`;
+const say=m=>$('#msg').textContent=m;
+const store=()=>{try{localStorage.setItem('mixer:'+ROUND.id,JSON.stringify({S,slots,note:$('#note').value}))}catch{}};
+function sync(){const sc=S.screen,v=S.variant[sc],names=VARIANTS[sc],title=`${sc} ${v+1} of ${names.length}: ${names[v]}`;
+  $('#mname').textContent=title;$('#hname').textContent='· '+title;
+  document.querySelectorAll('#secs [data-k]').forEach(e=>{const k=e.dataset.k,x=e.tagName==='SELECT'?CT[k].o.findIndex(o=>o[0]===S[k]):S[k];
+    if(e.tagName==='BUTTON')e.setAttribute('aria-pressed',CT[k].o[e.dataset.i][0]===S[k]);else if(e.value!=x)e.value=x});
+  document.querySelectorAll('#secs [data-o]').forEach(e=>e.textContent=S[e.dataset.o]);
+  document.querySelectorAll('#secs [data-c]').forEach(w=>{const ok=fits(CS[w.dataset.c]);w.classList.toggle('mx-off',!ok);w.firstElementChild.inert=!ok});
+  if($('#vars'))$('#vars').innerHTML=names.map((n,i)=>`<button data-var="${i}" aria-pressed="${i===v}"><i>${i+1}</i>${n}</button>`).join('');
+  if($('#pals'))$('#pals').innerHTML=Object.entries(PAL).map(([n,p])=>`<button data-pal="${n}" aria-pressed="${S.pal===n}"><span class="mx-sw" style="background:${p[COL[0]]}">${COL.slice(1,5).map(c=>`<i style="background:${p[c]}"></i>`).join('')}</span>${n}</button>`).join('');
+  $('#slots').innerHTML=slots.map((s,i)=>`<div><button data-slot="${i}"${s?` aria-pressed="${design(s)===design(S)}" title="${changed(s).join('; ')||'The default mix'}"`:' disabled'}>${'ABCD'[i]}<small>${s?[VARIANTS[sc][s.variant[sc]],s.pal].filter(Boolean).join(' · '):'empty'}</small></button><button class="mx-sv" data-save="${i}">save</button></div>`).join('');
+  $('#undob').disabled=!past.length;
+  if(document.activeElement!==$('#json'))$('#json').value=verdict();
+  store()}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const keep=()=>{past.push(clone(S));if(past.length>30)past.shift()};
+const ACT={replay:()=>PLAY.replay?PLAY.replay():render(true),
+  undo(){if(past.length){S={...past.pop(),...view(S)};apply(true)}},
+  reset(){keep();S={...clone(DEF),...view(S)};apply(true)},
+  random(){keep();for(const r of RANDOM){const [k,a,b]=[].concat(r),c=CT[k]||{},lo=a??c.min,hi=b??c.max;
+    S[k]=k==='pal'?pick(Object.keys(PAL)):c.t==='range'?+(lo+Math.random()*(hi-lo)).toFixed(2):pick(c.o)[0];if(k==='pal')Object.assign(S,PAL[S[k]])}apply(true)},
+  copy(){say('');const t=$('#json');t.value=verdict();const ok=()=>{$('#copyb').textContent='Copied';setTimeout(()=>$('#copyb').textContent='Copy the verdict',1200)};
+    (navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(ok,()=>{$('#more').open=true;t.select();try{document.execCommand('copy');ok()}catch{}})},
+  load(){const t=$('#json').value,n=/^Note: (.*)$/m.exec(t);let o;
+    try{o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch{return say('This text holds no settings. Nothing changed.')}
+    keep();const [s,bad]=clean(o);S=s;if(n&&n[1]!=='none')$('#note').value=n[1];
+    apply(true);say(bad.length?'Applied. Ignored: '+bad.join(', '):'Applied.')}};
+const step=d=>{const sc=S.screen,n=VARIANTS[sc].length;S.variant[sc]=(S.variant[sc]+d+n)%n;apply(true)};
+const toggle=()=>document.body.classList.toggle('mx-open');
+$('#sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(e.detail)b.blur();
+  if(d.k)set(d.k,CT[d.k].o[d.i][0]);else if(d.var){S.variant[S.screen]=+d.var;apply(true)}else if(d.pal)set('pal',d.pal);
+  else if(d.cmp){cmp=cmp===d.cmp?'':d.cmp;compare()}else if(d.go)go(CS[d.go].at);else if(d.ask){const a=ROUND.ask[d.ask];if(a.go)go(a.go)}
+  else if(d.slot){keep();S={...clone(slots[d.slot]),...view(S)};apply(true)}else if(d.save){slots[d.save]=clone(S);sync()}else if(d.act)ACT[d.act]()});
+$('#sheet').addEventListener('input',e=>{const t=e.target,k=t.dataset.k;
+  if(k)set(k,t.type==='range'?+t.value:t.tagName==='SELECT'?CT[k].o[t.value][0]:t.value,t.type==='range');else if(t.id==='note')sync()});
+// A control used with the pointer gives the focus back, so the keys below continue to work.
+$('#sheet').addEventListener('change',e=>{const t=e.target,k=t.dataset.k;
+  if(t.type==='range'&&PLAY[k])PLAY[k]();
+  if(!byKey&&t.matches('select,input[type=range],input[type=color]'))t.blur()});
+$('#mini').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.step)step(+b.dataset.step)});
+$('#openb').onclick=$('#closeb').onclick=toggle;
+addEventListener('pointerdown',()=>byKey=false,true);
+addEventListener('keydown',e=>{const t=e.target,field=t.matches&&t.matches('input,select,textarea');byKey=true;
+  if(field&&t.type!=='range'&&t.type!=='color'||e.metaKey||e.ctrlKey||e.altKey)return;
+  const key=e.key.toLowerCase();
+  if(key==='arrowleft'&&!field)step(-1);else if(key==='arrowright'&&!field)step(1);else if(SCREENS[key-1])set('screen',SCREENS[key-1]);
+  else if(key==='m')toggle();else if(key==='c'){cmp=cmp?'':'variants';compare()}else if(key==='r')ACT.replay();else if(key==='z')ACT.undo()});
+function fromHash(){const [s,n]=location.hash.slice(1).split('-');if(VARIANTS[s]){S.screen=s;if(n>=1&&n<=VARIANTS[s].length)S.variant[s]=n-1}}
+addEventListener('hashchange',()=>{fromHash();apply(true)});
+try{const o=JSON.parse(localStorage.getItem('mixer:'+ROUND.id));if(o){S=clean(o.S)[0];o.slots.forEach((s,i)=>slots[i]=s&&clean(s)[0]);$('#note').value=o.note||''}}catch{}
+fromHash();apply(true);
+</script>
+</body>
+</html>
