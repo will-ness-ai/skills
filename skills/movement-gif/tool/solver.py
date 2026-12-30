@@ -39,6 +39,7 @@ def loop(ts,X,t,T):
 _T=dict(rest=((.72,.42,.56),(.52,.30,.80),(.44,.24,.86)),flat=((.62,.30,.72),(.36,.16,.92),(.24,.10,.96)),wide=((.86,.34,.40),(.70,.22,.68),(.62,.18,.76)),fist=((.40,.64,.66),(-.28,.52,.80),(-.84,.28,.46)))
 GRIPS={'open':dict(f=[(4,8,5),(4,8,5),(5,9,5),(6,10,6)],t=_T['wide'],s=3),'soft':dict(f=[(14,20,12),(16,22,13),(19,25,15),(22,28,17)],t=_T['rest'],s=1),'flat':dict(f=[(-6,3,2)]*4,t=_T['flat'],s=0),
  'lace':dict(f=[(24,18,10)]*4,t=_T['rest'],s=5),'fist':dict(f=[(78,102,62),(82,104,64),(85,104,64),(88,102,62)],t=_T['fist'],s=0),
+ 'hold':dict(f=[(41,53,33),(43,54,34),(44,54,34),(46,53,33)],t=((.40,.80,.45),(.0,.72,.70),(-.5,.5,.70)),s=0),
  'bow':dict(f=[(0,5,3),(66,98,58),(74,100,60),(78,100,60)],t=((.80,.30,.50),(.80,.20,.56),(.80,.16,.58)),s=0),'claw':dict(f=[(42,88,54),(44,90,54),(48,90,54),(50,90,54)],t=((.45,.70,.55),(.0,.70,.70),(-.3,.62,.7)),s=0),
  'rest':dict(f=[(10,16,10),(12,18,11),(12,18,11),(12,18,11)],t=_T['flat'],s=1),
  'grasp':dict(f=[(38,38,22),(40,40,24),(42,42,24),(44,44,26)],t=((.55,.66,.50),(.25,.62,.74),(.1,.5,.86)),s=2)}
@@ -74,7 +75,7 @@ class Move:
     def __init__(s,id,title,seconds,view,stance=(.17,8),props=(),rules=(),allow=None,**ch):
         """stance=(half foot distance, toe-out deg); channels: pelvis=[(t,(left,fwd,up))], hips/spine/head=[(t,(fwd,side,twist))], heel=[(t,deg)], L/R/both=[(t,H(..))]
         Off the feet (lying, kneeling, sitting): body=[(t,(left,fwd,up, fwd bend,side,twist))] puts the middle of the hips anywhere in the room, and footL/footR/feet=[(t,K(..))] frees the feet.
-        props=[dict(kind='box',size=(x,y,z),at=(left,fwd,up),rot=(deg about left,fwd,up),color='#hex') or kind='roller',radius,length]; add move=[(t,(left,fwd,up) offset)] to slide a prop along the loop.
+        props=[dict(kind='box',name='mat',size=(x,y,z),at=(left,fwd,up),rot=(deg about left,fwd,up),color='#hex') or kind='roller',radius,length or kind='ball',radius]. equipment.py has weights and machines; place.py says how a prop slides along the loop or goes along with a hand or foot.
         Optional: upper=[(t,(fwd,side,twist))] bends just the upper back, glide=[(t,deg)] slides the head forward/back, breath=[(t,0..1)] swells belly and ribs."""
         s.id,s.title,s.T,s.view,s.stance,s.props=id,title,seconds,view,stance,list(props); s.own_rules,s.own_allow=list(rules),allow; s.card=_CARDS.get(id); s.rules,s.allow=(_C.rules(s.card),_C.allow(s.card)) if s.card and s.card.get('segments') else (s.own_rules,allow); s.ch=ch   # a move with a card gets its rules from the card
         for k in('L','R'): s.ch.setdefault(k,ch.get('both'))

@@ -1,0 +1,115 @@
+{
+ "id": "dumbbell-curl",
+ "title": "Dumbbell curl",
+ "position": "standing",
+ "sides": "both together",
+ "cue": "Keep your elbows by your ribs and lift with the forearms only. Lower more slowly than you lift.",
+ "caution": "Ease off if the elbow or wrist hurts; pick a lighter weight.",
+ "sources": [
+  {
+   "url": "https://www.mymlc.com/health-information/videos/person-group-concept/age-concept/adult/19-to-44-younger/video-biceps-curl-with-dumbbell/",
+   "by": "Mayo Clinic Care Network",
+   "kind": "clinic",
+   "teaches": "Elbow stays tucked by the torso, wrist stays in line, palm ends facing up"
+  },
+  {
+   "url": "https://www.acefitness.org/acefit/exercise-library-details/0/10/",
+   "by": "American Council on Exercise",
+   "kind": "organisation",
+   "teaches": "For the hammer curl: elbows do not drift forward, shoulders stay down, wrists stay straight"
+  },
+  {
+   "url": "https://www.nike.com/a/good-form-the-perfect-bicep-curl",
+   "by": "Nike",
+   "kind": "teacher",
+   "teaches": "Start with the arms at the sides and turn the palms up on the way; no rocking"
+  }
+ ],
+ "version": "Both arms together, palms turning up on the way, the way most beginners are taught",
+ "disagree": "One arm at a time or both, and whether the palm starts turned up or facing the thigh",
+ "pictures": {
+  "none": "No pictures compared: the sites that opened gave text only, so the poses follow the written steps"
+ },
+ "segments": [
+  [
+   "set",
+   0,
+   0.4,
+   "Arms hang long beside the thighs"
+  ],
+  [
+   "lift",
+   0.4,
+   1.8,
+   "Elbows bend and the palms turn up"
+  ],
+  [
+   "top",
+   1.8,
+   2.4,
+   "The weights pause in front of the shoulders"
+  ],
+  [
+   "lower",
+   2.4,
+   4.8,
+   "The weights come down slowly"
+  ],
+  [
+   "rest",
+   4.8,
+   5.6,
+   "Arms are long again"
+  ]
+ ],
+ "hold": [
+  "top"
+ ],
+ "touch": [
+  [
+   "foot.L",
+   "floor",
+   "all"
+  ],
+  [
+   "foot.R",
+   "floor",
+   "all"
+  ],
+  [
+   "hand.L",
+   "dumbbell",
+   "all"
+  ],
+  [
+   "hand.R",
+   "dumbbell",
+   "all"
+  ]
+ ],
+ "clear": [],
+ "straight": [],
+ "level": [],
+ "lifts": {},
+ "show": [
+  "head",
+  "hand.L",
+  "hand.R"
+ ],
+ "mistakes": [
+  {
+   "what": "Losing the grip in the pose",
+   "check": "touch"
+  },
+  {
+   "what": "Elbows swinging forward",
+   "check": "eye"
+  },
+  {
+   "what": "Leaning back to throw the weight up",
+   "check": "eye"
+  }
+ ],
+ "loosen": {},
+ "reasons": {}
+}

@@ -4,12 +4,16 @@ One 3D figure, one small pose file per move, and checks that run before anything
 
 ![Bird dog, made with these scripts](examples/bird_dog.webp)
 
+![Six exercises with weights and machines, made with these scripts](examples/equipment.webp)
+
 | File | What it is |
 |---|---|
 | `move.py` | **Start here.** One command that takes a move from an empty card to a finished loop, and refuses to go on until the stage before passes |
 | `cards.py`, `cards/*.json` | The move card: segments, contacts, clearances, straight limbs, sources, cue. The only place they are written; the checks and the GIF's credits come from it |
 | `moves/*.py` | Your moves in the working copy, one pose file each |
-| `examples/` | One finished pose per position, which `move.py new` starts from. `dead_bug` and `bird_dog` also have a finished card |
+| `examples/` | One finished pose per position, which `move.py new` starts from, and one exercise for each weight and machine. `dead_bug`, `bird_dog` and the weights and machines also have a finished card |
+| `equipment.py` | Dumbbells, a kettlebell and four gym machines |
+| `place.py` | Where every prop is at a moment: standing still, sliding, or going along with a hand or foot. `python place.py` explains it |
 | `figure.py`, `base/` | Builds the person (body, clothes, hair, joints) from the MakeHuman base mesh |
 | `solver.py` | Turns a move's key poses into joint angles: planted feet, bending knees, reaching arms, hand shapes |
 | `lint.py`, `sense.py` | The checks. They pose the real clothed body on every step and name collisions, missed contacts, bad joints, stretched skin, jerks, lost balance, floating, hidden or tiny parts and anything cut off by the picture, with times. About 2 s a move |
@@ -49,7 +53,7 @@ If you improved a check or a starting pose, `move.py share-tools` runs the tests
 
 Metres and degrees. Hand positions and directions are `(out, fwd, up)`, where *out* is away from the midline on either side, so the same pose works for both hands.
 
-- `H(wrist, fingers point, palm faces, elbow points, grip, space)`. Grips: open, soft, flat, lace, fist, bow, claw, grasp, rest. Spaces: `arm` (a direction from that arm's own shoulder; its length is how straight the arm is, 1 = locked, .99 a 17 degree bend, .97 a 28 degree bend; best for long sweeping arms), `chest` (from between the shoulders, moves with the torso), `pelvis`, `head`, `world` (from the floor under the figure), `leg` (up = 0 hip, 1 knee, 2 ankle), `thigh` (same place, but directions turn with the leg, for a hand resting on it).
+- `H(wrist, fingers point, palm faces, elbow points, grip, space)`. Grips: open, soft, flat, lace, fist, hold, bow, claw, grasp, rest. Spaces: `arm` (a direction from that arm's own shoulder; its length is how straight the arm is, 1 = locked, .99 a 17 degree bend, .97 a 28 degree bend; best for long sweeping arms), `chest` (from between the shoulders, moves with the torso), `pelvis`, `head`, `world` (from the floor under the figure), `leg` (up = 0 hip, 1 knee, 2 ankle), `thigh` (same place, but directions turn with the leg, for a hand resting on it).
 - Standing: `stance=(half foot distance, toe-out)`, `pelvis=(left, fwd, up)`, `hips`, `spine`, `head` = `(bend fwd, bend left, turn left)`, `heel` = lift in degrees. Feet stay planted.
 - Off the feet: `body=(left, fwd, up, bend fwd, side, turn)` puts the middle of the hips anywhere (-90 bend = on the back, 90 = face down, side ±90 = side-lying). `feet`/`footL`/`footR` = `K(ankle, toes point, sole faces, knee points)`.
 - `view=dict(az, el, height, target)`: az 0 = from the front, + = toward the figure's left; height = metres shown; target is (left, BACK, up), so for someone on their back, + is toward the head.
@@ -58,15 +62,37 @@ Metres and degrees. Hand positions and directions are `(out, fwd, up)`, where *o
 - Alternating moves: write one function of the start time per limb and use it at 0 and half the loop. `examples/bird_dog.py` does this.
 - A whole leg is about .838 m from hip to ankle.
 - Floor moves look as if they float without a mat. `supine.py` has a mat and a start lying flat on the back with the low back down.
-- `props`: boxes (chair, wall, mat) and rollers.
-- `examples/all_fours.py` is a ready start on hands and knees. `prone.py` is a ready face-down start with hands behind the back; `dumbbell.py` returns a hex dumbbell as props. `one.py <name> 0,2.5 640` renders single real frames.
+- `props`: boxes (chair, wall, mat), rollers and balls. Weights and machines have their own section below.
+- `examples/all_fours.py` is a ready start on hands and knees. `prone.py` is a ready face-down start with hands behind the back. `one.py <name> 0,2.5 640` renders single real frames.
 - Extra channels, all optional: `upper` = `(bend fwd, bend left, turn left)` for the upper back alone, `glide` = degrees the head slides forward (+) or back (-) without tipping, `breath` = 0 to about 1.5, swells belly and ribs. A prop can carry `move=[(t,(left,fwd,up) offset)]` to slide along the loop.
 - `venv/bin/python contact.py <name> t1,t2` prints where the skin and clothes really are in cm (lowest, rearmost, frontmost point per body part). Use it to make hands, head and hips meet the floor, a wall or a roller.
 - Palm flips: give a key pose halfway through, or the forearm can turn the long way round. `lint.py` reports that as forearm twist.
 
+## Weights and machines
+
+Start from the example that uses the equipment you need, and change the poses:
+
+    venv/bin/python move.py new shoulder_press standing "Shoulder press" dumbbell_curl
+
+| Equipment | In a pose file | Example |
+|---|---|---|
+| Dumbbells | `props=dumbbell('hand.L')+dumbbell('hand.R')`, or `dumbbell(at=(left,fwd))` on the floor | `dumbbell_curl` |
+| Kettlebell | `kettlebell()` in both hands, `kettlebell('hand.L')` in one, `kettlebell(None,at=(left,fwd))` on the floor | `kettlebell_deadlift` |
+| Lat pulldown | `lat_pulldown()` | `lat_pulldown` |
+| Leg press | `leg_press()` | `leg_press` |
+| Chest press | `chest_press()` | `chest_press` |
+| Leg extension | `leg_extension()` | `leg_extension` |
+
+- You pose the body, and the equipment follows: a weight stays in the fist, a foot plate stays on the soles, a lever turns with the shin, and the weight stack rises with the cable. So a machine can't drift away from the hands.
+- `holding(point, fingers, palm, elbow)` gives the hand pose that closes round a handle. It uses the grip `hold`, which leaves room for one.
+- `swing([(t, 0), (t, 1), ...], pose)` runs a pose function along an arc, so a hand on a lever or a foot on a hinge doesn't cut the corner. The examples all use it.
+- The figure faces fwd with its hips at `(0, 0, hip)`. Machines take the same `hip` height and `lean` as the pose, so pass both the same numbers.
+- `seat()`, `handles()`, `stack()`, `bar()` and `box()` are there for building another machine. `bar(name, A, B)` takes fixed points, or `('hand.L', (x,y,z))` for an end that goes along. Add `rigid=True` to a lever, and the check says when the hand leaves its arc.
+- Extra checks: something held that goes through the floor or out of the picture, a rigid lever that changes length, and a body held up by nothing but the weights in its hands.
+
 ## What it can't do yet
 
-- The body doesn't feel the floor or props. Nothing squashes or stops on contact, so give every contact a rule and let `lint.py` measure it. Lying hips sit at about 0.10 m and kneeling hips at about 0.50 m.
+- The body doesn't feel the floor or props, and weight doesn't change how it moves. Nothing squashes or stops on contact, so give every contact a rule and let `lint.py` measure it. Lying hips sit at about 0.10 m and kneeling hips at about 0.50 m.
 - Free feet stay flat at the toes, so a tucked-toe kneel or a plank needs a toe bend added.
 - The shoulder blade follows the arm by itself. Moves about squeezing or sliding the blades need a manual channel.
 - Side-lying needs `spine` bent up (about 15 side) so the lower shoulder stays above the floor.
@@ -79,7 +105,7 @@ The poses in `examples/` and `tests/` were made by looking at these:
 
 | Pose | Source |
 |---|---|
-| `dead_bug`, `bird_dog` | Listed in their cards |
+| `dead_bug`, `bird_dog`, `dumbbell_curl`, `kettlebell_deadlift`, `lat_pulldown`, `leg_press`, `chest_press`, `leg_extension` | Listed in their cards |
 | `chin_to_forehead` | [dariiasmiles's reel](https://www.instagram.com/reel/Dg3axRnBpsA/) |
 | `open_book` | [HSS](https://www.hss.edu/health-library/move-better/posture-workout) |
 | `wall_angels`, `doorway_stretch` | [Cleveland Clinic](https://health.clevelandclinic.org/posture-exercises) |

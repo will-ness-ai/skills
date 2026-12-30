@@ -31,7 +31,7 @@ def resid(a):
     fit,t=a; m=fresh(fit); D,P,X,d=L.pose(m,t); r=[]; h=L.body_hits(X); al=m.allow or {}
     for a_,b_ in L.PAIR: k=f'{a_} in {b_}'; r.append(max(0,h.get(k,0)-min(.5,al.get(k,.5)) if k not in al else max(0,h.get(k,0)-al[k])))
     for p in B.PARTS: r.append(max(0,-100*X[L.sel(p),2].min()-.5)*1.5)
-    for p in m.props: s=L.boxsdf(X,p,L.propat(p,t,m.T)); r.append(max(0,-100*s.min()-.7)*1.5)
+    for p,w in zip(m.props,L.W.props(m,t)): s=L.W.sdf(X,p,w); r.append(max(0,-100*s.min()-.7)*1.5)
     for c in m.rules:
         t0,t1=(c[3],c[4]) if len(c)>3 else (0,m.T); on=str(c[1])
         r.append(0 if not t0<=t<=t1 else max(0,d[c[0].replace('.','')]-.9*c[2])/8 if on=='bend' else max(0,L.tilt(P,c[0])-.9*c[2])/8 if on=='level' else max(0,c[2]+.3-100*L.dist(m,X,c[0],on[6:],t).min()) if on.startswith('clear ') else max(0,100*L.dist(m,X,c[0],c[1],t).min()-.3*min(c[2],2)))

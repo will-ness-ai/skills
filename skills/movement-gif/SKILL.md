@@ -1,6 +1,6 @@
 ---
 name: movement-gif
-description: Turn a movement into a looping 3D animation, saved as a GIF and a WebP. Use when the user wants a GIF, animation or 3D demo of an exercise, stretch, yoga, qigong or posture move, sends a reel or video of a move to animate, or says a movement GIF looks wrong.
+description: Turn a movement into a looping 3D animation, saved as a GIF and a WebP. Use when the user wants a GIF, animation or 3D demo of an exercise (bodyweight, dumbbell, kettlebell or gym machine), stretch, yoga, qigong or posture move, sends a reel or video of a move to animate, or says a movement GIF looks wrong.
 ---
 
 # Movement GIF
@@ -17,7 +17,7 @@ venv/bin/python move.py                 # lists the commands
 venv/bin/python cards.py                # explains the move card
 ```
 
-1. `venv/bin/python move.py new <name> <position> "<Title>"` starts a move from the closest finished pose.
+1. `venv/bin/python move.py new <name> <position> "<Title>"` starts a move from the closest finished pose. For dumbbells, a kettlebell or a gym machine, add the example that uses it at the end: `dumbbell_curl`, `kettlebell_deadlift`, `lat_pulldown`, `leg_press`, `chest_press` or `leg_extension`.
 2. Research it and fill in `cards/<name>.json`.
 3. Pose it in `moves/<name>.py`. The pose language is in [`README.md`](tool/README.md).
 4. Repeat `venv/bin/python move.py next <name>` until it says the move is finished. It names what to fix, or shows you a picture and waits for your `yes` or `no`.

@@ -12,4 +12,4 @@ k_,n_=map(int,a.part.split('/'))
 for i in need[k_::n_]:
     p=f'{fd}/{i:03d}.png'
     if os.path.exists(p): continue
-    R.apply(rig,*S.solve(m,m.T*i/n)); stage.move_props(m.props,m.T*i/n,m.T); im=stage.shot(m.view,f'{fd}/_tmp{k_}.png'); im.save(p+'.tmp','PNG'); os.replace(p+'.tmp',p)
+    R.apply(rig,*S.solve(m,m.T*i/n)); stage.move_props(m,m.T*i/n); im=stage.shot(m.view,f'{fd}/_tmp{k_}.png'); im.save(p+'.tmp','PNG'); os.replace(p+'.tmp',p)

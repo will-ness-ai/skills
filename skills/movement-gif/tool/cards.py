@@ -1,5 +1,5 @@
 """The move card: one JSON file per move, cards/<file>.json. It is the only place where contacts, clearances, straight limbs, sources and cue are written.
-lint.py gets its rules from here, and the finished GIF gets its credits from here. `move.py new` writes an empty one. examples/dead_bug.json is a finished one.
+lint.py gets its rules from here, and the finished GIF gets its credits from here. `move.py new` writes an empty one. examples/dead_bug.json is a finished one, examples/leg_press.json one with a machine.
 Fields
   position   supine prone side kneeling all-fours standing wall hanging sitting        sides  "each side" | "alternates" | "both together"
   sources    3 or more, from different sites: {"url","by","kind": clinic|organisation|teacher|study|video,"teaches": one line in your own words}

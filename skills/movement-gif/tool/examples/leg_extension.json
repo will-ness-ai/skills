@@ -1,0 +1,131 @@
+{
+ "id": "leg-extension",
+ "title": "Leg extension",
+ "position": "sitting",
+ "sides": "both together",
+ "cue": "Straighten your knees slowly and stop just before they lock. Keep your hips down on the seat.",
+ "caution": "Ask first after a knee injury or surgery; stop if the knee hurts.",
+ "sources": [
+  {
+   "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/knee-extension/vid-20084686",
+   "by": "Mayo Clinic",
+   "kind": "clinic",
+   "teaches": "Start near a right angle, raise until the knees are nearly straight, go all the way back; no locking"
+  },
+  {
+   "url": "https://www.artofmanliness.com/health-fitness/fitness/how-to-do-leg-extensions/",
+   "by": "Art of Manliness",
+   "kind": "teacher",
+   "teaches": "Line the knees up with the hinge, back of the knees at the seat edge, pad at the ankles, hold the handles"
+  },
+  {
+   "url": "https://www.topendsports.com/fitness/strength/seated-leg-extension.htm",
+   "by": "Topend Sports",
+   "kind": "teacher",
+   "teaches": "Back rest tipped back a little, pad just above the ankles, pause at the top, lower slowly"
+  }
+ ],
+ "version": "Both legs on the seated machine, stopping short of locked knees as the clinic teaches",
+ "disagree": "Mayo Clinic stops short of straight knees; the others go all the way",
+ "pictures": {
+  "none": "No pictures compared: the sites that opened gave text only, so the poses follow the written steps"
+ },
+ "segments": [
+  [
+   "set",
+   0,
+   0.4,
+   "Shins hang behind the pad"
+  ],
+  [
+   "raise",
+   0.4,
+   1.7,
+   "The knees straighten"
+  ],
+  [
+   "top",
+   1.7,
+   2.4,
+   "The legs pause almost level"
+  ],
+  [
+   "lower",
+   2.4,
+   4.6,
+   "The pad comes down slowly"
+  ],
+  [
+   "rest",
+   4.6,
+   5.4,
+   "Knees are bent again"
+  ]
+ ],
+ "hold": [
+  "top"
+ ],
+ "touch": [
+  [
+   "pelvis",
+   "seat",
+   "all"
+  ],
+  [
+   "torso",
+   "backrest",
+   "all"
+  ],
+  [
+   "shin.L",
+   "ankle pad",
+   "all"
+  ],
+  [
+   "shin.R",
+   "ankle pad",
+   "all"
+  ],
+  [
+   "hand.L",
+   "handle",
+   "all"
+  ],
+  [
+   "hand.R",
+   "handle",
+   "all"
+  ]
+ ],
+ "clear": [],
+ "straight": [],
+ "level": [
+  [
+   "leg.L",
+   "top"
+  ],
+  [
+   "leg.R",
+   "top"
+  ]
+ ],
+ "lifts": {},
+ "show": [
+  "head",
+  "hand.L",
+  "foot.L",
+  "shin.L"
+ ],
+ "mistakes": [
+  {
+   "what": "Hips lifting off the seat",
+   "check": "touch"
+  },
+  {
+   "what": "Stopping halfway up",
+   "check": "level"
+  }
+ ],
+ "loosen": {},
+ "reasons": {}
+}

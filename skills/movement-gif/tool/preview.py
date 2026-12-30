@@ -2,17 +2,20 @@
 Rows = the move's own camera, then two others.  Red = inside something else, orange = stretched skin."""
 import sys,os,importlib,numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[HERE,HERE+'/moves',HERE+'/examples']
-import solver as S, body as B
+import solver as S, body as B, place as W
 from PIL import Image,ImageDraw
 rng=np.random.default_rng(1); A0=np.linalg.norm(np.cross(B.V[B.T[:,1]]-B.V[B.T[:,0]],B.V[B.T[:,2]]-B.V[B.T[:,0]]),axis=1)/2
 FI=rng.choice(len(B.T),150000,p=A0/A0.sum()); r=rng.random((150000,2)); k=r.sum(1)>1; r[k]=1-r[k]; BC=np.stack([1-r.sum(1),r[:,0],r[:,1]],1)
-def surf(p,at,n=0):
-    from mathutils import Euler
-    R=np.array(Euler([np.radians(p.get('rot',(0,0,0))[0]),-np.radians(p.get('rot',(0,0,0))[1]),np.radians(p.get('rot',(0,0,0))[2])]).to_matrix()); g=np.random.default_rng(2)
-    if p['kind']=='box':
-        s=np.array(p['size']); n=int(np.clip(2*(s[0]*s[1]+s[1]*s[2]+s[0]*s[2])*60000,12000,260000)); a=np.array([s[1]*s[2],s[0]*s[2],s[0]*s[1]]); ax=g.choice(3,n,p=a/a.sum()); X=(g.random((n,3))-.5)*s; sg=np.where(g.random(n)<.5,-1,1); N=np.zeros((n,3)); N[np.arange(n),ax]=sg; X[np.arange(n),ax]=sg*s[ax]/2
+def surf(p,w):
+    """points and normals all over a prop that sits at w"""
+    at,R,L=w; g=np.random.default_rng(2); k=p['kind']
+    if k=='box':
+        s=np.array(p['size']); n=int(np.clip(2*(s[0]*s[1]+s[1]*s[2]+s[0]*s[2])*60000,3000,260000)); a=np.array([s[1]*s[2],s[0]*s[2],s[0]*s[1]]); ax=g.choice(3,n,p=a/a.sum()); X=(g.random((n,3))-.5)*s; sg=np.where(g.random(n)<.5,-1,1); N=np.zeros((n,3)); N[np.arange(n),ax]=sg; X[np.arange(n),ax]=sg*s[ax]/2
+    elif k=='ball': N=g.normal(size=(12000,3)); N/=np.linalg.norm(N,axis=1,keepdims=True); X=N*p['radius']
     else:
-        n=30000; th=g.random(n)*6.283; X=np.stack([(g.random(n)-.5)*p['length'],p['radius']*np.cos(th),p['radius']*np.sin(th)],1); N=np.stack([0*th,np.cos(th),np.sin(th)],1)
+        r=p['radius']; n=int(np.clip(6.3*r*(L+r)*90000,3000,60000)); th=g.random(n)*6.283; x=(g.random(n)-.5)*L; c=np.stack([np.cos(th),np.sin(th)],1); X=np.column_stack([x,r*c]); N=np.column_stack([0*x,c]); e=g.random(n)<r/(L+r)      # e: the ends
+        if p.get('round'): u=g.normal(size=(e.sum(),3)); u/=np.linalg.norm(u,axis=1,keepdims=True); N[e]=u; X[e]=u*r+np.column_stack([np.sign(u[:,0])*L/2,0*u[:,1:]])
+        else: sg=np.sign(x[e]); X[e]=np.column_stack([sg*L/2,r*np.sqrt(g.random(e.sum()))[:,None]*c[e]]); N[e]=np.column_stack([sg,0*c[e]])
     return X@R.T+at,N@R.T
 LT=S.unit([-.35,-.55,.8])
 def shad(im,Q,v,rt,up,d,px):
@@ -20,12 +23,11 @@ def shad(im,Q,v,rt,up,d,px):
     for a in(0,1):
         for b in(0,1): g=(x+a>=0)&(x+a<px)&(y+b>=0)&(y+b<px); im[y[g]+b,x[g]+a]=(205,199,186)
 def view(X,m,t,v,px,red=None):
-    from lint import propat
     f=B.T[FI]; Q=(X[f]*BC[...,None]).sum(1); N=np.cross(X[f[:,1]]-X[f[:,0]],X[f[:,2]]-X[f[:,0]]); N/=np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9); C=B.COL[B.TM[FI]].copy()
     if red is not None: C[red[FI]]=(235,30,30)
     Qs=[Q];Ns=[N];Cs=[C]
-    for p in m.props:
-        a,b=surf(p,propat(p,t,m.T)); h=p.get('color','#b98d5e').lstrip('#'); Qs.append(a);Ns.append(b);Cs.append(np.tile([int(h[i:i+2],16) for i in(0,2,4)],(len(a),1)).astype(float))
+    for p,w in zip(m.props,W.props(m,t)):
+        a,b=surf(p,w); h=p.get('color','#b98d5e').lstrip('#'); Qs.append(a);Ns.append(b);Cs.append(np.tile([int(h[i:i+2],16) for i in(0,2,4)],(len(a),1)).astype(float))
     Q,N,C=map(np.concatenate,(Qs,Ns,Cs)); a,e=np.radians(v.get('az',0)),np.radians(v.get('el',4)); d=np.array([np.sin(a)*np.cos(e),-np.cos(a)*np.cos(e),np.sin(e)]); rt=np.array([np.cos(a),np.sin(a),0]); up=np.cross(d,rt)*1.; up=up if up[2]>=0 else -up
     q=Q-np.array(v['target']); D=7.5; z=D-q@d; sc=D/z; x=((q@rt)*sc/v['height']+.5)*px; y=(.5-(q@up)*sc/v['height'])*px; ok=(N@d)>-.02
     sh=.55+.45*np.clip(N@LT,0,1); im=np.tile(np.array([236,231,220.]),(px,px,1)); shad(im,Q,v,rt,up,d,px); o=np.argsort(-z); o=o[ok[o]]
@@ -42,7 +44,7 @@ def view(X,m,t,v,px,red=None):
 def badfaces(m,X,t):
     import lint as L
     r=(B.e(X)/np.maximum(B.EL0,.004)>2.3).any(1)&(B.TM!=0); inside=np.zeros(len(X),bool); inside|=X[:,2]<-.012
-    for p in m.props: inside|=L.boxsdf(X,p,L.propat(p,t,m.T))<-.012
+    for p,w in zip(m.props,W.props(m,t)): inside|=W.sdf(X,p,w)<-.012
     trees={}
     for a,b in L.PAIR:
         va=L.sel(a); T,bo=L.STR[b]; lo,hi=X[T].min((0,1)),X[T].max((0,1)); va=va[((X[va]>lo)&(X[va]<hi)).all(1)]

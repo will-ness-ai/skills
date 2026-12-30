@@ -1,5 +1,5 @@
 """One command for a movement GIF, from an empty card to a finished loop.   venv/bin/python move.py <command> <name> ...
-  new <name> <position> "<Title>" [seconds]   start a move from the closest finished pose: moves/<name>.py and cards/<name>.json. Positions: supine prone side kneeling all-fours standing wall hanging
+  new <name> <position> "<Title>" [seconds] [example]   start a move from that position's finished pose, or from an example you name: moves/<name>.py and cards/<name>.json. Positions: supine prone side kneeling all-fours standing wall hanging sitting
   next <name>                                 run the next stage. It stops at the first thing to fix, or when it needs your eyes
   yes <name> "<what you compared and saw>"    you looked, and it's right
   no <name> "<what is wrong>"                 you looked, and it isn't. Keeps the pose as a case for a new check
@@ -7,13 +7,14 @@
   before-after <name> [old.webp]              the old loop above the new one
   stats <name>                                tries, minutes and faults per stage
   share-tools                                 put improved checks, tests and starting poses back in the skill, once every test passes
-Order: card, check (2 s), strip, real frames (40 s), loop (minutes). Each stage runs only when the one before it holds for the pose as it is now."""
+Order: card, check (2 s), strip, real frames (40 s), loop (minutes). Each stage runs only when the one before it holds for the pose as it is now.
+Weights and gym machines: equipment.py makes them. Start from the example that uses the one you need: dumbbell_curl, kettlebell_deadlift, lat_pulldown, leg_press, chest_press or leg_extension."""
 import sys,os,re,json,time,glob,shutil,subprocess,hashlib,importlib
 HERE=os.path.dirname(os.path.abspath(__file__)); START=os.getcwd(); os.chdir(HERE); sys.path[:0]=[HERE,HERE+'/moves',HERE+'/examples']
 try: SET=json.load(open('.setup.json'))
 except OSError: SET=dict(tool=HERE,files={})
 TOOL=SET['tool']; PY=[sys.executable,'-W','ignore']
-BASE={'supine':'dead_bug','prone':'chin_to_forehead','side':'open_book','kneeling':'kneeling_reach','all-fours':'all_fours','standing':'owl_looks_back','wall':'wall_angels','hanging':'dead_hang'}
+BASE={'supine':'dead_bug','prone':'chin_to_forehead','side':'open_book','kneeling':'kneeling_reach','all-fours':'all_fours','standing':'owl_looks_back','wall':'wall_angels','hanging':'dead_hang','sitting':'sitting'}
 LOOK={
  'strip':'''Compare it with your pictures, moment by moment:
   - would someone name this exercise from the strip alone?
@@ -53,20 +54,23 @@ def cut(src,name):
         elif c==',' and d==0: break
         j+=1
     return src[:i.start()]+src[j+(src[j]==','):]
-def new(s,pos,title,sec=None):
+def new(s,pos,title,sec=None,like=None):
     if pos not in BASE: die(f'position: one of {", ".join(BASE)}')
+    if sec and not re.match(r'^[\d.]+$',sec): sec,like=None,sec
+    like=stem(like or BASE[pos])
+    if not os.path.exists(f'examples/{like}.py'): die(f'no examples/{like}.py. There are: '+', '.join(sorted(stem(f) for f in glob.glob('examples/*.py'))))
     if not re.match(r'^[a-z][a-z0-9_]+$',s): die('name: small letters, numbers and _, like glute_bridge')
     if os.path.exists(f'examples/{s}.json'): die(f'examples/{s}.py is a finished one: move.py next {s} takes it straight to the loop')
     for f in(f'moves/{s}.py',f'cards/{s}.json',f'examples/{s}.py'):
         if os.path.exists(f): die(f'{f} is already there: change that one, or use another name')
-    src=open(f'examples/{BASE[pos]}.py').read(); m=re.search(r"Move\('([^']*)','([^']*)',\s*([\d.]+)",src); T=float(sec or m[3]); id_=s.replace('_','-')
+    src=open(f'examples/{like}.py').read(); m=re.search(r"Move\('([^']*)','([^']*)',\s*([\d.]+)",src); T=float(sec or m[3]); id_=s.replace('_','-')
     src=src[:m.start()]+f"Move('{id_}',{title!r},{T:g}"+src[m.end():]; src=cut(cut(src,'rules'),'allow'); src='\n'.join(l for l in src.split('\n') if not l.startswith('#')).strip()
     os.makedirs('moves',exist_ok=True); os.makedirs('cards',exist_ok=True)
-    open(f'moves/{s}.py','w').write(f'# {title}. Contacts, clearances and sources are in cards/{s}.json. Poses start from examples/{BASE[pos]}.py: change them, and give each segment boundary a key pose.\n{src}\n')
+    open(f'moves/{s}.py','w').write(f'# {title}. Contacts, clearances and sources are in cards/{s}.json. Poses start from examples/{like}.py: change them, and give each segment boundary a key pose.\n{src}\n')
     import cards
     c=dict(id=id_,title=title,position=pos,sides='TODO',cue='TODO',caution='TODO who should skip or ease it, or "none"',
       sources=[dict(url='TODO',by='TODO',kind='TODO clinic|organisation|teacher|study|video',teaches='TODO') for _ in range(3)],version='TODO which version is shown, and why',disagree='TODO what the sources differ on, or "nothing"',pictures=dict(start='TODO',end='TODO'),
-      segments=[['set',0,.4,'TODO'],['out',.4,1.9,'TODO'],['hold',1.9,2.6,'TODO'],['back',2.6,T,'TODO']],hold=['hold'],touch=[[p,'mat' if pos in('supine','prone','all-fours') and "'mat'" in src or 'MAT' in src else 'wall' if p=='back' else 'floor','all'] for p in cards.RESTS[pos]],clear=[],straight=[],lifts={},show=['head'],mistakes=[dict(what='TODO',check='touch')],loosen={},reasons={})
+      segments=[['set',0,.4,'TODO'],['out',.4,1.9,'TODO'],['hold',1.9,2.6,'TODO'],['back',2.6,T,'TODO']],hold=['hold'],touch=[[p,'mat' if pos in('supine','prone','all-fours') and "'mat'" in src or 'MAT' in src else 'wall' if p=='back' else 'seat' if pos=='sitting' else 'floor','all'] for p in cards.RESTS[pos]],clear=[],straight=[],lifts={},show=['head'],mistakes=[dict(what='TODO',check='touch')],loosen={},reasons={})
     json.dump(c,open(f'cards/{s}.json','w'),indent=1); log(s,'new',True,pos); print(f'moves/{s}.py and cards/{s}.json are ready. Fill the card first (cards.py explains the fields), then: move.py next {s}')
 def load(s):
     try: return importlib.import_module(s).MOVE
@@ -165,7 +169,7 @@ if __name__=='__main__':
     if a==['share-tools']: share(); sys.stdout.flush(); os._exit(0)
     if len(a)<2: die(__doc__,0 if not a or a[0] in('-h','--help','help') else 1)
     s=stem(a[1]); c=a[0]
-    if c=='new': len(a)<4 and die('new <name> <position> "<Title>" [seconds]'); new(s,*a[2:5])
+    if c=='new': len(a)<4 and die('new <name> <position> "<Title>" [seconds] [example]'); new(s,*a[2:6])
     elif c=='next': nxt(s)
     elif c in('yes','no'): answer(s,c=='yes',' '.join(a[2:]))
     elif c=='save': len(a)<3 and die('save <name> <folder>'); save(s,a[2])

@@ -39,18 +39,26 @@ def shot(view,path,bg=(236,231,220)):
     return im
 
 def props(items):
-    """Simple props from a move: box or roller, placed as (left, fwd, up) in metres."""
+    """Make a move's props. Shapes: box size=(left,fwd,up); roller radius,length along left, round=True for rounded ends; ball radius. move_props puts them in place."""
+    from mathutils import Matrix
     for o in [o for o in bpy.data.objects if o.name.startswith('prop')]: bpy.data.objects.remove(o)
     for i,p in enumerate(items):
-        if p['kind']=='box': bpy.ops.mesh.primitive_cube_add(size=1); o=bpy.context.object; o.scale=p['size']; bpy.ops.object.transform_apply(location=False,rotation=False,scale=True); bw=.012
-        else: bpy.ops.mesh.primitive_cylinder_add(radius=p['radius'],depth=p['length'],vertices=64); o=bpy.context.object; o.data.transform(__import__('mathutils').Matrix.Rotation(math.pi/2,4,'Y')); bw=.008
-        o.name=f'prop{i}'; x,f,u=p['at']; o.location=(x,-f,u); r=p.get('rot',(0,0,0)); o.rotation_euler=(math.radians(r[0]),-math.radians(r[1]),math.radians(r[2]))
-        b=o.modifiers.new('b','BEVEL'); b.width=bw; b.segments=3; b.limit_method='ANGLE'; bpy.ops.object.shade_smooth_by_angle()
-        h=p.get('color','#b98d5e').lstrip('#'); c=[(int(h[k:k+2],16)/255)**2.2 for k in(0,2,4)]; m=bpy.data.materials.new(o.name); m.use_nodes=True; q=m.node_tree.nodes['Principled BSDF']; q.inputs['Base Color'].default_value=(*c,1); q.inputs['Roughness'].default_value=.8; o.data.materials.append(m)
+        k=p['kind']; n=1. if p.get('ends') else p.get('length'); bw=0
+        if k=='box': bpy.ops.mesh.primitive_cube_add(size=1); o=bpy.context.object; o.scale=p['size']; bpy.ops.object.transform_apply(location=False,rotation=False,scale=True); bw=min(p.get('soft',.012),.45*min(p['size']))
+        elif k=='ball': bpy.ops.mesh.primitive_uv_sphere_add(radius=p['radius'],segments=48,ring_count=24); o=bpy.context.object
+        else:
+            bpy.ops.mesh.primitive_cylinder_add(radius=p['radius'],depth=n,vertices=64); o=bpy.context.object; o.data.transform(Matrix.Rotation(math.pi/2,4,'Y')); bw=0 if p.get('ends') or p.get('round') else min(p.get('soft',.008),.45*n)
+            if p.get('round'):
+                e=[]
+                for x in(-n/2,n/2): bpy.ops.mesh.primitive_uv_sphere_add(radius=p['radius'],segments=32,ring_count=16,location=(x,0,0)); e.append(bpy.context.object)
+                [q.select_set(True) for q in(o,*e)]; bpy.context.view_layer.objects.active=o; bpy.ops.object.join()
+        o.name=f'prop{i}'
+        if bw: b=o.modifiers.new('b','BEVEL'); b.width=bw; b.segments=4; b.limit_method='ANGLE'
+        bpy.ops.object.shade_smooth_by_angle()
+        h=p.get('color','#b98d5e').lstrip('#'); c=[(int(h[k:k+2],16)/255)**2.2 for k in(0,2,4)]; m=bpy.data.materials.new(o.name); m.use_nodes=True; q=m.node_tree.nodes['Principled BSDF']; q.inputs['Base Color'].default_value=(*c,1); q.inputs['Roughness'].default_value=p.get('rough',.8); q.inputs['Metallic'].default_value=p.get('metal',0.); o.data.materials.append(m)
 
-def move_props(items,t,T):
-    """Props with move=[(t,(left,fwd,up) offset)] travel along the loop."""
-    import solver as S
-    for i,p in enumerate(items):
-        if p.get('move'):
-            x,f,u=S.loop([a for a,_ in p['move']],[b for _,b in p['move']],t%T,T)+__import__('numpy').array(p['at']); bpy.data.objects[f'prop{i}'].location=(x,-f,u)
+def move_props(m,t):
+    """Put every prop where place.py says it is at t seconds."""
+    import place
+    from mathutils import Matrix
+    for i,(p,(at,R,n)) in enumerate(zip(m.props,place.props(m,t))): bpy.data.objects[f'prop{i}'].matrix_world=Matrix.Translation(at)@Matrix(R.tolist()).to_4x4()@Matrix.Diagonal((n if p.get('ends') else 1.,1,1,1))

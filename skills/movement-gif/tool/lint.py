@@ -3,13 +3,14 @@ Poses the real clothed mesh on every step and reports, in cm and degrees with th
   hit    a body part inside another body part, a prop or the floor          gap   a contact the move promises (rules=) that isn't there, near = a clearance it promises (target 'clear floor')
   joint  a joint past what a person can do                                  skin  cloth or skin stretched out of shape          jerk  sudden motion
   frame  a part that moves past the edge of the picture
+  gear   something held or worked goes through the floor or out of the picture, or a rigid arm changes length
   level  a limb or back that the card wants level isn't
   weight float hover hidden small hand  see sense.py              arc  a big swing with no key pose on the way
 Exit code 1 if anything fails, so make.sh and render.py can refuse to spend time on it."""
 import sys,os,re,importlib,numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[HERE,HERE+'/moves',HERE+'/examples']
 import bpy; from mathutils.bvhtree import BVHTree
-import solver as S, body as B
+import solver as S, body as B, place as W
 P_=B.PI; ang=lambda a,b:np.degrees(np.arccos(np.clip(np.dot(S.unit(a),S.unit(b)),-1,1)))
 def parts(*n): return np.array([P_[x] for x in n])
 sel=lambda *n:np.where(np.isin(B.PART,parts(*n)))[0]
@@ -31,28 +32,23 @@ for k,n in SOL.items():
     t=B.T[tri(*n)]
     if k in('torso','thigh.L','thigh.R','shin.L','shin.R'): t=t[np.isin(B.M[t[:,0]],[1,2])]
     b=border(t); STR[k]=(t,np.array([any(i in b for i in x) for x in t]))
-def boxsdf(X,p,at):
-    r=p.get('rot',(0,0,0)); from mathutils import Euler
-    R=np.array(Euler([np.radians(r[0]),-np.radians(r[1]),np.radians(r[2])]).to_matrix()); q=(X-at)@R
-    if p['kind']=='box': d=np.abs(q)-np.array(p['size'])/2
-    else: d=np.stack([np.abs(q[:,0])-p['length']/2,np.hypot(q[:,1],q[:,2])-p['radius']],1)
-    return np.linalg.norm(np.maximum(d,0),axis=1)+np.minimum(d.max(1),0)
-def propat(p,t,T):
-    x,f,u=np.array(p['at'],float)+(S.loop([a for a,_ in p['move']],[b for _,b in p['move']],t%T,T) if p.get('move') else 0); return np.array([x,-f,u])
 def pose(m,t):
     d={}; D,P=S.solve(m,t,d); return D,P,B.skin(D,P),d
 LOW=(np.isin(B.PART,parts('torso','pelvis')))&(B.V[:,1]>.02)&(np.abs(B.V[:,0])<.09)
+def near(m,v,target,t):
+    """signed distance from points to a prop, by number or name"""
+    return np.min([W.sdf(v,p,w) for i,(p,w) in enumerate(zip(m.props,W.props(m,t))) if target in(i,p.get('name'))],0)
 def dist(m,X,part,target,t):
     """signed distance (m) from every vertex of a part to a target: 'floor', a prop number or name, or a body part"""
     if part=='lowback':   # the worst of three strips across the small of the back, so an arch shows as a gap ('back' is happy if any one point touches)
         w=[np.where(LOW&(B.V[:,2]>=z)&(B.V[:,2]<z+.05))[0] for z in(.98,1.03,1.08)]
-        ps=[p for p in m.props if p.get('name')==target]; f=lambda q:X[q][:,2] if target=='floor' else np.min([boxsdf(X[q],p,propat(p,t,m.T)) for p in ps],0)
+        f=lambda q:X[q][:,2] if target=='floor' else near(m,X[q],target,t)
         return np.array([max(f(q).min() for q in w)])
     v=X[sel(*([part] if part in P_ else {'arms':ARM['.L']+ARM['.R'],'back':['torso'],'seat':['pelvis','thigh.L','thigh.R']}[part]))]
     if target=='floor': return v[:,2]
     if target in SOL or target in P_:
         T=STR[target][0] if target in STR else B.T[tri(target)]; bv=BVHTree.FromPolygons(X.tolist(),T.tolist()); return np.array([bv.find_nearest(p)[3] for p in v[::3]])
-    ps=[m.props[target]] if isinstance(target,int) else [p for p in m.props if p.get('name')==target]; return np.min([boxsdf(v,p,propat(p,t,m.T)) for p in ps],0)
+    return near(m,v,target,t)
 def tilt(P,a):
     """degrees a limb or the back is off level"""
     q=a[-2:]; u=P['wrist'+q]-P['upperarm01'+q] if a.startswith('arm') else P['foot'+q]-P['upperleg01'+q] if a.startswith('leg') else P['neck01']-P['root']; return abs(np.degrees(np.arcsin(S.unit(u)[2])))
@@ -104,6 +100,12 @@ SPIN=float(os.environ.get('SPIN',200))
 def during(m,names,t): return any(a-1e-6<=t<=b+1e-6 for a,b in m.card and _when(m.card,names) or [])
 def _when(c,w):
     import cards; return cards.when(c,w)
+def gear(m,p,w,name,t,add):
+    """what goes along with the body: not through the floor, not out of the picture, and a rigid arm keeps its length"""
+    import sense as Z
+    if p.get('rigid'): l=m.__dict__.setdefault('_len',{}).setdefault(id(p),w[2]); add('gear',f'{name} gets longer or shorter, cm (move the hand on an arc round its hinge)',100*abs(w[2]-l),1.5,t)
+    if not p.get('on'): return
+    c=W.corners(p,w); add('hit',f'{name} in floor',-100*c[:,2].min(),1.,t); x,y,_=Z.project(c,m.view); add('frame',f'{name} out of picture',100*m.view['height']*max(-x.min(),x.max()-1,-y.min(),y.max()-1),0,t)
 def senses(m,X,D,P,t,i,n,add):
     import sense as Z
     w,f=Z.weight(m,X,t); add('weight','body would tip over, cm outside its base',w,4,t); add('float','nothing touches the ground, cm',f,1.5,t); m._xs.append(X)
@@ -126,9 +128,9 @@ def overall(m,F,add,n):
             a,b=m._el[i-1][j],m._el[i][j]
             if a and b: add('spin',f'elbow.{q} flips round the arm, degrees a second',ang(S.minrot(a[0],b[0])@a[1],b[1])*n/m.T,SPIN,i*m.T/n)
     if m.card and m.card.get('segments') and 'close-up' not in m.card.get('reasons',{}):
-        for p in m.props:
+        for p,w in zip(m.props,W.props(m,0)):
             if p.get('name')=='mat':
-                a=np.array(p['size'])/2; at=propat(p,0,m.T); x,y,_=Z.project(np.array([at+a*[i,j,1] for i in(-1,1) for j in(-1,1)]),m.view); add('frame','mat cut off by the picture, % of its width (or give reasons.close-up)',100*max(-x.min(),x.max()-1,-y.min(),y.max()-1),0,0)
+                a=np.array(p['size'])/2; at=w[0]; x,y,_=Z.project(np.array([at+a*[i,j,1] for i in(-1,1) for j in(-1,1)]),m.view); add('frame','mat cut off by the picture, % of its width (or give reasons.close-up)',100*max(-x.min(),x.max()-1,-y.min(),y.max()-1),0,0)
     big,mv=Z.size(m,m._xs); add('small','figure fills too little of the picture, % missing from 68',68-100*big,0,0); c=m.card
     if not c or not c.get('segments'): return
     if not c.get('reasons',{}).get('small motion'): add('small','movement hard to see on a phone, % of the picture missing from 5',5-100*mv,0,0)
@@ -155,9 +157,10 @@ def lint(m,dt=.2,verbose=True):
         for k,v in body_hits(X).items(): add('hit',k,v,LIM,t)
         for p in B.PARTS:
             z=X[sel(p),2].min(); add('hit',f'{p} in floor',-100*z,1.6 if p in('torso','pelvis','thigh.L','thigh.R') else 1.,t)
-        for j,p in enumerate(m.props):
-            s=boxsdf(X,p,propat(p,t,m.T))
+        for j,(p,w) in enumerate(zip(m.props,W.props(m,t))):
+            s=W.sdf(X,p,w)
             for q in np.unique(B.PART[s<-.008]): add('hit',f'{B.PARTS[q]} in {p.get("name",j)}',-100*s[B.PART==q].min(),1.8 if B.PARTS[q] in('torso','pelvis','thigh.L','thigh.R','head') else 1.2,t)
+            gear(m,p,w,p.get('name',j),t,add)
         for p,v in outside(m,X).items(): add('frame',f'{p} out of picture',v,0,t)
         senses(m,X,D,P,t,i,n,add)
         for r in m.rules:

@@ -3,15 +3,14 @@
    python twins.py <name>   shows frames needed / frames in the loop"""
 import sys,os,numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[HERE,HERE+'/moves',HERE+'/examples']
-import solver as S, body as B
+import solver as S, body as B, place as W
 FPS=12.5
 def twins(m,n,px=640,tol=.45):
     """for each frame the index of the frame to render; tol is in pixels"""
     lim=tol*m.view['height']/px; V=[]
     for i in range(n):
         t=m.T*i/n; X=B.skin(*S.solve(m,t))[::11].reshape(-1)
-        pr=[S.loop([a for a,_ in p['move']],[b for _,b in p['move']],t%m.T,m.T) for p in m.props if p.get('move')]
-        V.append((X,np.concatenate(pr) if pr else np.zeros(1)))
+        V.append((X,np.concatenate([W.corners(p,w) for p,w in zip(m.props,W.props(m,t)) if p.get('move') or W.follows(p)] or [np.zeros((1,3))])))
     rep=[]; keep=[]
     for i,(x,p) in enumerate(V):
         best=min(((np.abs(x-V[j][0]).max(),j) for j in keep if np.abs(p-V[j][1]).max()<lim),default=(9,0))

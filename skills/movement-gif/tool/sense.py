@@ -27,26 +27,25 @@ def outside_hull(c,h):
     u=np.clip(((c-a)*e).sum(1)/np.maximum((e*e).sum(1),1e-12),0,1); return np.linalg.norm(a+e*u[:,None]-c,axis=1).min()
 def weight(m,X,t):
     """(cm the centre of mass lies outside its support, cm from the nearest surface)"""
-    from lint import boxsdf,propat
+    import place as W
     com=sum(MASS[p]*X[B.PART==i].mean(0) for p,i in B.PI.items())/sum(MASS.values()); d=X[:,2].copy()
-    for p in m.props: d=np.minimum(d,boxsdf(X,p,propat(p,t,m.T)))
+    for p,w in zip(m.props,W.props(m,t)): d=d if W.follows(p) else np.minimum(d,W.sdf(X,p,w))
     s=X[d<.02]
     if not len(s): return 99.,100*d.min()
     if s[:,2].max()>com[2]+.35 and s[:,2].min()>.3: return 0.,100*d.min()        # hanging
     return 100*outside_hull(com[:2],hull(s[:,:2])),100*d.min()
 def hover(m,X,t):
     """cm from each part to the nearest surface under it"""
-    from lint import boxsdf,propat
+    import place as W
     d=X[:,2].copy()
-    for p in m.props: d=np.minimum(d,boxsdf(X,p,propat(p,t,m.T)))
+    for p,w in zip(m.props,W.props(m,t)): d=d if W.follows(p) else np.minimum(d,W.sdf(X,p,w))
     return {p:100*d[B.PART==i].min() for p,i in B.PI.items()}
 def seen(m,X,t,parts,px=170):
     """share of each part's outline that isn't hidden behind the body, a prop or the picture's edge"""
-    import preview as V
-    from lint import propat
+    import preview as V, place as W
     f=B.T[V.FI]; Q=(X[f]*V.BC[...,None]).sum(1); lab=B.TP[V.FI]; x,y,z=project(Q,m.view,px); qs=[(x,y,z,lab)]
-    for p in m.props:
-        a,_=V.surf(p,propat(p,t,m.T)); x1,y1,z1=project(a,m.view,px); qs.append((x1,y1,z1,np.full(len(a),-1)))
+    for p,w in zip(m.props,W.props(m,t)):
+        a,_=V.surf(p,w); x1,y1,z1=project(a,m.view,px); qs.append((x1,y1,z1,np.full(len(a),-1)))
     x,y,z,l=map(np.concatenate,zip(*qs)); g=(x>=0)&(x<px)&(y>=0)&(y<px); k=(y.clip(0,px-1).astype(int)*px+x.clip(0,px-1).astype(int)); o=np.argsort(-z); o=o[g[o]]; top=np.full(px*px,-2); zb=np.full(px*px,9e9); top[k[o]]=l[o]; zb[k[o]]=z[o]; r={}
     for p in parts:
         w=l==B.PI[p]; own=np.unique((np.floor(y[w])*10000+np.floor(x[w])).astype(int)); n=len(own); vis=len(np.unique(k[w&g&(z<zb[k]+.03)])); r[p]=vis/max(n,1)

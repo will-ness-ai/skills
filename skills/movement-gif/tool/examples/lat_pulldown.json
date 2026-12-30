@@ -1,0 +1,130 @@
+{
+ "id": "lat-pulldown",
+ "title": "Lat pulldown",
+ "position": "sitting",
+ "sides": "both together",
+ "cue": "Drive your elbows down to your ribs and bring the bar to your upper chest, never behind your neck.",
+ "caution": "Skip behind-the-neck pulls; ease off if a shoulder pinches.",
+ "sources": [
+  {
+   "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/lat-pull-down/vid-20084683",
+   "by": "Mayo Clinic",
+   "kind": "clinic",
+   "teaches": "Hands a bit wider than the shoulders, bar toward the upper chest, straight back, never behind the neck"
+  },
+  {
+   "url": "https://www.acefitness.org/exercise-library-details/3/158",
+   "by": "American Council on Exercise",
+   "kind": "organisation",
+   "teaches": "Lean back 30 degrees at most and keep it there, stop when the elbows start to go backward"
+  },
+  {
+   "url": "https://repfitness.com/blogs/training/how-to-do-a-lat-pulldown",
+   "by": "REP Fitness",
+   "kind": "teacher",
+   "teaches": "Thighs snug under the pad, overhand grip, let the bar up under control"
+  }
+ ],
+ "version": "Overhand grip a bit wider than the shoulders, bar to the upper chest",
+ "disagree": "How far down: REP Fitness stops at the chin, Mayo Clinic aims for the upper chest",
+ "pictures": {
+  "none": "No pictures compared: the sites that opened gave text only, so the poses follow the written steps"
+ },
+ "segments": [
+  [
+   "reach",
+   0,
+   0.5,
+   "Arms are long overhead"
+  ],
+  [
+   "pull",
+   0.5,
+   1.9,
+   "The elbows drive down"
+  ],
+  [
+   "chest",
+   1.9,
+   2.5,
+   "The bar pauses at the upper chest"
+  ],
+  [
+   "up",
+   2.5,
+   4.9,
+   "The bar goes up slowly"
+  ],
+  [
+   "long",
+   4.9,
+   5.8,
+   "Arms are long again"
+  ]
+ ],
+ "hold": [
+  "chest"
+ ],
+ "touch": [
+  [
+   "pelvis",
+   "seat",
+   "all"
+  ],
+  [
+   "foot.L",
+   "floor",
+   "all"
+  ],
+  [
+   "foot.R",
+   "floor",
+   "all"
+  ],
+  [
+   "thigh.L",
+   "thigh pad",
+   "all"
+  ],
+  [
+   "thigh.R",
+   "thigh pad",
+   "all"
+  ],
+  [
+   "hand.L",
+   "bar",
+   "all"
+  ],
+  [
+   "hand.R",
+   "bar",
+   "all"
+  ]
+ ],
+ "clear": [],
+ "straight": [],
+ "level": [],
+ "lifts": {},
+ "show": [
+  "head",
+  "hand.L",
+  "hand.R"
+ ],
+ "mistakes": [
+  {
+   "what": "Thighs lifting off",
+   "check": "touch"
+  },
+  {
+   "what": "Leaning back to pull",
+   "check": "eye"
+  },
+  {
+   "what": "Pulling behind the neck",
+   "check": "eye"
+  }
+ ],
+ "loosen": {},
+ "reasons": {}
+}
