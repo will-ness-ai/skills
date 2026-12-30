@@ -1,0 +1,93 @@
+{
+ "bad/v1_posture_1_breathing_90_90": [
+  "hit forearm.L in torso",
+  "hit hand.L in torso",
+  "hit shin.L"
+ ],
+ "bad/v1_posture_2_upper_back_extension": [
+  "hit hand.L in head",
+  "hit torso in"
+ ],
+ "bad/v1_posture_4_open_book": [
+  "arm too short L",
+  "frame hand.L"
+ ],
+ "bad/v1_posture_5_wall_angels": [
+  "gap head to wall"
+ ],
+ "bad/v1_posture_6_doorway_stretch": [
+  "toes pulled up.R"
+ ],
+ "bad/v1_posture_7_side_breathing": [
+  "hit forearm.R in",
+  "uparm.R in floor",
+  "hit head in arm.L"
+ ],
+ "bad/v1_posture_8_kneeling_breathing": [
+  "hit shin.L in floor",
+  "hit thigh.L in floor",
+  "hit head in floor"
+ ],
+ "bad/v1_posture_9_wall_slides": [
+  "arm too short L"
+ ],
+ "bad/v1_baduanjin_1_hold_up_the_sky": [
+  "hit hand.L in arm.R",
+  "forearm twist.L"
+ ],
+ "bad/v1_baduanjin_2_draw_the_bow": [
+  "hit hand.L in arm.R"
+ ],
+ "bad/v1_baduanjin_3_separate_heaven_earth": [
+  "hit hand.L in arm.R",
+  "forearm twist.L"
+ ],
+ "bad/v1_baduanjin_6_hands_hold_the_feet": [
+  "hit hand.L in thigh.L",
+  "frame hand.L"
+ ],
+ "bad/v1_baduanjin_7_punch_with_angry_eyes": [
+  "forearm twist.L",
+  "toes pulled up.L"
+ ],
+ "bad/arched_back": [
+  "gap lowback"
+ ],
+ "bad/bent_long_leg": [
+  "knee.L not straight"
+ ],
+ "bad/floats": [
+  "float"
+ ],
+ "bad/hidden_far_arm": [
+  "hidden"
+ ],
+ "bad/cropped_foot": [
+  "frame foot.L"
+ ],
+ "bad/tiny_figure": [
+  "small figure"
+ ],
+ "bad/undeclared_hover": [
+  "hover head"
+ ],
+ "bad/stiff_hands": [
+  "hand hand.L held stiff"
+ ],
+ "bad/no_midpoint": [
+  "arc hand.R"
+ ],
+ "bad/spinning_elbow": [
+  "spin elbow.L"
+ ],
+ "bad/hovering_palm": [
+  "only partly down",
+  "toes pointed.L"
+ ],
+ "bad/leg_too_high": [
+  "level leg.L"
+ ],
+ "bad/mat_cut_off": [
+  "mat cut off"
+ ]
+}
