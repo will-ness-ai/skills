@@ -34,7 +34,7 @@ def resid(a):
     for p,w in zip(m.props,L.W.props(m,t)): s=L.W.sdf(X,p,w); r.append(max(0,-100*s.min()-.7)*1.5)
     for c in m.rules:
         t0,t1=(c[3],c[4]) if len(c)>3 else (0,m.T); on=str(c[1])
-        r.append(0 if not t0<=t<=t1 else max(0,d[c[0].replace('.','')]-.9*c[2])/8 if on=='bend' else max(0,L.tilt(P,c[0])-.9*c[2])/8 if on=='level' else max(0,c[2]+.3-100*L.dist(m,X,c[0],on[6:],t).min()) if on.startswith('clear ') else max(0,100*L.dist(m,X,c[0],c[1],t).min()-.3*min(c[2],2)))
+        r.append(0 if not t0<=t<=t1 else max(0,d[c[0].replace('.','')]-.9*c[2])/8 if on=='bend' else max(0,L.tilt(P,c[0])-.9*c[2])/8 if on=='level' else max(0,L.hollow(X,D)-.9*c[2]) if on=='tucked' else max(0,c[2]+.3-100*L.dist(m,X,c[0],on[6:],t).min()) if on.startswith('clear ') else max(0,100*L.dist(m,X,c[0],c[1],t).min()-.3*min(c[2],2)))
     r+=[max(0,(v-.92*l)/6) for v,l in L.anatomy(D,P,d).values()] if False else [max(0,(L_an.get(k,(0,1))[0]-.94*L_an.get(k,(0,1))[1])/5) for L_an in [L.anatomy(D,P,d)] for k in KEYS]
     r+=[100*d.get(k+s,0) for k in('overreach','legreach') for s in 'LR']; return r
 m0=fresh(old); D,P,X,d=L.pose(m0,0); KEYS=[]

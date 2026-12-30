@@ -28,5 +28,6 @@
  "bad/kettlebell_through_floor": ["hit kettlebell in floor"],
  "bad/weight_out_of_picture": ["frame dumbbell out of picture"],
  "bad/lever_stretches": ["gear lever gets longer"],
- "bad/held_up_by_weights": ["float"]
+ "bad/held_up_by_weights": ["float"],
+ "bad/lost_tuck": ["tuck low back hollow"]
 }

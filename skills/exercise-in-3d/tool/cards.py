@@ -9,10 +9,13 @@ Fields
   pictures   {"start": file or link you looked at, "end": ...} or {"none": why}
   segments   [["name", from, to, "the one thing that happens"], ...] back to back over the whole loop. hold: names of the held ones
   touch      [["part","floor or prop name","all" or [segment names]], ...]       clear [["part","target",cm, when], ...]       straight [["elbow.L", when], ...]
+             touch passes within 1 cm (hips, thighs 1.5, lowback 2.5), straight within a 20 degree bend for elbows and 10 for knees. A prop's target is its name, a body part works too: ["hand.L","torso"].
+             clear also keeps parts apart: ["shin.L","shin.R",25,"bottom"] catches knees that fall inward
   level      [["leg.L", when], ...] a limb or the back that should be flat to the floor: arm.L arm.R leg.L leg.R back
-  lifts      {"part": why} for a part that this position normally rests on but this move takes off
+  tucked     [when, ...] the tailbone is tucked under and the low back flat, with nothing behind it to touch: "all" or a segment name
+  lifts      {"part": why} for a part that this position normally rests on but this move takes off. Half kneeling: position kneeling, and the front leg's shin goes here
   show       parts that must be seen in the holds: ["head","hand.L", ...]             mistakes [{"what","check": name of the field that catches it, or "eye"}]
-  loosen     {"head in pillow": [2.8, "why"]} a higher limit, with a reason          reasons {"length"|"hold"|"small motion"|"flat hands"|"close-up"|"sources": why} for an unusual choice
+  loosen     {"head in pillow": [2.8, "why"]} a higher limit, with a reason. The key is the check's own words between the kind and the colon          reasons {"length"|"hold"|"small motion"|"flat hands"|"close-up"|"sources": why} for an unusual choice
 Parts: """
 import os,json,glob,re
 from urllib.parse import urlparse
@@ -40,6 +43,7 @@ def rules(c):
     for p,on,cm,*w in c.get('clear',[]): r+=[(p,'clear '+on,cm,a,b) for a,b in when(c,w[0] if w else 'all')]
     for p,*w in c.get('straight',[]): r+=[(p,'bend',BENT[p.split('.')[0]],a,b) for a,b in when(c,w[0] if w else 'all')]
     for p,*w in c.get('level',[]): r+=[(p,'level',10,a,b) for a,b in when(c,w[0] if w else 'all')]
+    for w in c.get('tucked',[]): r+=[('lowback','tucked',1.7,a,b) for a,b in when(c,w)]
     return r
 def allow(c): return {k:v[0] for k,v in c.get('loosen',{}).items()}
 NEED='id title position sides cue sources version disagree pictures segments hold touch show mistakes caution'.split()
@@ -92,12 +96,14 @@ def problems(c,m=None):
     for x in c.get('clear',[]): ref('clear',x[0],x[1],x[3] if len(x)>3 else 'all')
     for x in c.get('straight',[]): ref('straight',x[0],None,x[1] if len(x)>1 else 'all',['elbow.L','elbow.R','knee.L','knee.R'])
     for x in c.get('level',[]): ref('level',x[0],None,x[1] if len(x)>1 else 'all',['arm.L','arm.R','leg.L','leg.R','back'])
+    for w in c.get('tucked',[]):
+        if w!='all' and not when(c,w): no(f'tucked: no segment called {w}')
     for p in c['show']: ref('show',p,ok=BODY)
     tp={x[0] for x in c['touch']}
     for p in RESTS.get(c['position'],[]):
         if p not in tp and p not in c.get('lifts',{}): no(f"touch: a {c['position']} move rests on its {p}. Add it, or say under lifts why it comes up")
     for x in c['mistakes']:
-        if not x.get('what') or x.get('check') not in('touch','clear','straight','level','show','eye'): no('mistakes: each needs what, and check = touch, clear, straight, level, show or eye')
+        if not x.get('what') or x.get('check') not in('touch','clear','straight','level','tucked','show','eye'): no('mistakes: each needs what, and check = touch, clear, straight, level, tucked, show or eye')
         elif x['check']!='eye' and not c.get(x['check']): no(f"mistakes: \"{x['what']}\" points to {x['check']}, which is empty")
     for k,v in c.get('loosen',{}).items():
         if not isinstance(v,list) or len(v)<2 or len(str(v[1]).split())<3: no(f'loosen: {k} needs [limit, reason]')

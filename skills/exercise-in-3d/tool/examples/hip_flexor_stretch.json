@@ -1,0 +1,143 @@
+{
+ "id": "hip-flexor-stretch",
+ "title": "Half-kneeling hip flexor stretch",
+ "position": "kneeling",
+ "sides": "each side",
+ "cue": "Tuck your tailbone under first, so your low back is flat. Keep the tuck and slide your whole body forward a few centimetres.",
+ "caution": "Pad the kneeling knee. Ease off if your back or knee hurts.",
+ "sources": [
+  {
+   "url": "https://www.hss.edu/health-library/move-better/hip-flexor-stretch",
+   "by": "HSS",
+   "kind": "clinic",
+   "teaches": "front thigh level, foot flat, back shin straight back; tighten the glutes, tuck the pelvis, then shift forward with a straight back"
+  },
+  {
+   "url": "https://mikereinold.com/true-hip-flexor-stretch/",
+   "by": "Mike Reinold PT",
+   "kind": "teacher",
+   "teaches": "the backward pelvic tilt comes first and is the stretch; only 2 to 3 inches forward, tall trunk, hands on the front leg"
+  },
+  {
+   "url": "https://www.nwhealth.edu/wp-content/uploads/2019/04/NWHSU-clinic-stretching-handouts-psoas.pdf",
+   "by": "Northwestern Health Sciences University clinic",
+   "kind": "clinic",
+   "teaches": "half kneeling, trunk upright while the hips go forward, squeeze the buttock, felt at the front of the kneeling hip"
+  },
+  {
+   "url": "https://healthy.kaiserpermanente.org/health-wellness/health-encyclopedia/he.hip-flexor-stretch-kneeling.hw208017",
+   "by": "Healthwise, Kaiser Permanente",
+   "kind": "clinic",
+   "teaches": "back straight, hips slowly forward, hold 15 to 30 seconds, towel under a sore knee"
+  }
+ ],
+ "version": "Right knee on a folded towel: tuck first, then the whole body a few centimetres forward, as the clinics teach",
+ "disagree": "Where the hands go (hips or front leg), and how clearly the tuck is taught",
+ "pictures": {
+  "none": "No pictures compared: the sites that opened gave text only, so the pose follows the written steps"
+ },
+ "segments": [
+  [
+   "set",
+   0,
+   0.6,
+   "half kneeling, low back in its usual arch"
+  ],
+  [
+   "tuck",
+   0.6,
+   2.0,
+   "the tailbone tucks under while the hips stay over the knee"
+  ],
+  [
+   "shift",
+   2.0,
+   3.4,
+   "the whole body slides forward, still tucked"
+  ],
+  [
+   "hold",
+   3.4,
+   5.2,
+   "tucked, tall, stretch at the front of the right hip"
+  ],
+  [
+   "ease back",
+   5.2,
+   6.6,
+   "hips return over the knee, still tucked"
+  ],
+  [
+   "let go",
+   6.6,
+   8.0,
+   "the tuck relaxes"
+  ]
+ ],
+ "hold": [
+  "hold"
+ ],
+ "touch": [
+  [
+   "shin.R",
+   "towel",
+   "all"
+  ],
+  [
+   "foot.R",
+   "floor",
+   "all"
+  ],
+  [
+   "foot.L",
+   "floor",
+   "all"
+  ],
+  [
+   "hand.L",
+   "thigh.L",
+   "all"
+  ],
+  [
+   "hand.R",
+   "thigh.L",
+   "all"
+  ]
+ ],
+ "clear": [],
+ "straight": [],
+ "tucked": [
+  "shift",
+  "hold",
+  "ease back"
+ ],
+ "lifts": {
+  "shin.L": "half kneeling: the left foot is flat in front"
+ },
+ "show": [
+  "head",
+  "pelvis",
+  "thigh.R",
+  "foot.L"
+ ],
+ "mistakes": [
+  {
+   "what": "low back arches, or the tuck is lost in the shift",
+   "check": "tucked"
+  },
+  {
+   "what": "trunk leans forward from the waist",
+   "check": "eye"
+  },
+  {
+   "what": "back knee slides or lifts off the towel",
+   "check": "touch"
+  },
+  {
+   "what": "front heel lifts",
+   "check": "touch"
+  }
+ ],
+ "loosen": {},
+ "reasons": {}
+}

@@ -4,6 +4,7 @@ Poses the real clothed mesh on every step and reports, in cm and degrees with th
   joint  a joint past what a person can do                                  skin  cloth or skin stretched out of shape          jerk  sudden motion
   frame  a part that moves past the edge of the picture
   gear   something held or worked goes through the floor or out of the picture, or a rigid arm changes length
+  tuck   the low back dips in where the card wants the tailbone tucked under
   level  a limb or back that the card wants level isn't
   weight float hover hidden small hand  see sense.py              arc  a big swing with no key pose on the way
 Exit code 1 if anything fails, so make.sh and render.py can refuse to spend time on it."""
@@ -52,6 +53,10 @@ def dist(m,X,part,target,t):
 def tilt(P,a):
     """degrees a limb or the back is off level"""
     q=a[-2:]; u=P['wrist'+q]-P['upperarm01'+q] if a.startswith('arm') else P['foot'+q]-P['upperleg01'+q] if a.startswith('leg') else P['neck01']-P['root']; return abs(np.degrees(np.arcsin(S.unit(u)[2])))
+BANDS=[np.where(np.isin(B.PART,parts('torso','pelvis'))&(B.V[:,1]>.02)&(np.abs(B.V[:,0])<.07)&(np.abs(B.V[:,2]-z)<.02))[0] for z in(.96,1.,1.04,1.08,1.12,1.16,1.20)]
+def hollow(X,D):
+    """cm the small of the back dips in from a straight line between the tailbone and the ribs, along the skin and shirt. Standing at ease 2, arched 2.7 and more, tucked under 1.5"""
+    a,b=X[BANDS[0]].mean(0),X[BANDS[-1]].mean(0); u=S.unit(b-a); n=S.unit(np.cross(u,D['root']@[1.,0,0])); n=n if n@(D['root']@[0,1.,0])>0 else -n; h=np.array([(X[q]@n).max() for q in BANDS]); z=np.array([(X[q]@u).mean() for q in BANDS]); return 100*max(0,(h[0]+(h[-1]-h[0])*(z-z[0])/(z[-1]-z[0])-h).max())
 def body_hits(X):
     out={}
     trees={}
@@ -166,6 +171,7 @@ def lint(m,dt=.2,verbose=True):
         for r in m.rules:
             a,b,c=r[:3]; t0,t1=(r[3],r[4]) if len(r)>3 else (0,m.T)
             if t0<=t<=t1 and b=='bend': add('joint',f'{a} not straight',d[a.replace('.','')],c,t)
+            elif t0<=t<=t1 and b=='tucked': add('tuck','low back hollow, cm (tip body back at the hips, bend spine the other way)',hollow(X,D),c,t)
             elif t0<=t<=t1 and b=='level': add('level',f'{a} not level, degrees',tilt(P,a),c,t)
             elif t0<=t<=t1 and str(b).startswith('clear '): add('near',f'{a} closer to {b[6:]} than {c:g} cm, short by',c-100*dist(m,X,a,b[6:],t).min(),0,t)
             elif t0<=t<=t1: add('gap',f'{a} to {b if isinstance(b,str) else m.props[b].get("name",b)}',100*dist(m,X,a,b,t).min(),c,t)
@@ -189,7 +195,7 @@ def lint(m,dt=.2,verbose=True):
     i,j=np.unravel_index(v.argmax(),v.shape); add('jerk',f'{nm[j]} speed m/s',v.max(),1.4,i*dt); i,j=np.unravel_index(a.argmax(),a.shape); add('jerk',f'{nm[j]} acceleration',a.max(),4.5,i*dt)
     if verbose:
         print(f'{m.id} {m.title}:','clean' if not F else f'{len(F)} problems')
-        for (k,w),(x,l,ts) in sorted(F.items(),key=lambda z:(z[0][0],-z[1][0]/(z[1][1] or 1))): print(f'   {k:5} {w}: {x:.1f} (limit {l:g}) at {spans(ts,dt)}')
+        for (k,w),(x,l,ts) in sorted(F.items(),key=lambda z:(z[0][0],-z[1][0]/(z[1][1] or 1))): print(f'   {k:5} {w}: {x:.{1+(round(x,1)<=l)}f} (limit {l:g}) at {spans(ts,dt)}')
     return F
 if __name__=='__main__':
     a=re.sub(r'\.py$','',os.path.basename(sys.argv[1]))

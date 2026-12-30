@@ -1,0 +1,146 @@
+{
+ "id": "goblet-squat",
+ "title": "Goblet squat",
+ "position": "standing",
+ "sides": "both together",
+ "cue": "Hold the kettlebell close to your chest and sit straight down between your knees. Push the knees out over your toes, heels down.",
+ "caution": "Go lighter or shallower if your knees, hips or lower back hurt.",
+ "sources": [
+  {
+   "url": "https://www.nasm.org/resource-center/blog/training/how-to-perform-goblet-squats",
+   "by": "National Academy of Sports Medicine",
+   "kind": "organisation",
+   "teaches": "Kettlebell held by the horns at the chest, elbows tucked; sit down between the knees with a tall chest, only as low as the back stays neutral"
+  },
+  {
+   "url": "https://your-pt.com/exercises/goblet-squat/",
+   "by": "Your PT editorial team",
+   "kind": "teacher",
+   "teaches": "One hand on each side of the handle; lower until the elbows lightly touch the inside of the knees, or as deep as you control"
+  },
+  {
+   "url": "https://kettlebellbeginner.net/en/blog/goblet-squat.html",
+   "by": "Kettlebell Beginner",
+   "kind": "teacher",
+   "teaches": "Feet shoulder width or a little wider, toes out 15 to 30 degrees, hip crease below the knee, heels down"
+  },
+  {
+   "url": "https://www.strongfirst.com/kettlebell-simple-sinister-tips-for-heavy-goblet-squats/",
+   "by": "Pavel Macek, StrongFirst",
+   "kind": "teacher",
+   "teaches": "Hold by the horns with the bell down, elbows down and close, pause briefly at the bottom"
+  }
+ ],
+ "version": "Kettlebell held by the sides of the handle, bell down, to just below parallel: what most sources teach for one kettlebell at home",
+ "disagree": "Toes nearly straight (NASM) or out 15 to 30 degrees; depth from thighs parallel to elbows touching the knees; elbows inside the knees or not",
+ "pictures": {
+  "none": "No pictures compared: the sites that opened gave text only, so the pose follows the written steps"
+ },
+ "segments": [
+  [
+   "stand",
+   0,
+   0.6,
+   "Tall, the kettlebell close to the chest"
+  ],
+  [
+   "down",
+   0.6,
+   2.4,
+   "The hips sink between the knees"
+  ],
+  [
+   "bottom",
+   2.4,
+   3.1,
+   "A short pause just below parallel, chest tall"
+  ],
+  [
+   "up",
+   3.1,
+   4.6,
+   "The whole foot pushes the floor away"
+  ],
+  [
+   "tall",
+   4.6,
+   5.6,
+   "Standing tall again"
+  ]
+ ],
+ "hold": [
+  "bottom"
+ ],
+ "touch": [
+  [
+   "foot.L",
+   "floor",
+   "all"
+  ],
+  [
+   "foot.R",
+   "floor",
+   "all"
+  ],
+  [
+   "hand.L",
+   "kettlebell",
+   "all"
+  ],
+  [
+   "hand.R",
+   "kettlebell",
+   "all"
+  ],
+  [
+   "torso",
+   "kettlebell",
+   "all"
+  ]
+ ],
+ "clear": [
+  [
+   "shin.L",
+   "shin.R",
+   25,
+   "bottom"
+  ]
+ ],
+ "straight": [],
+ "lifts": {},
+ "show": [
+  "head",
+  "hand.L",
+  "foot.L",
+  "foot.R"
+ ],
+ "mistakes": [
+  {
+   "what": "Heels coming up",
+   "check": "touch"
+  },
+  {
+   "what": "Knees falling inward",
+   "check": "clear"
+  },
+  {
+   "what": "Kettlebell drifting away from the chest",
+   "check": "touch"
+  },
+  {
+   "what": "Leaning far forward or rounding the back",
+   "check": "eye"
+  },
+  {
+   "what": "Stopping high",
+   "check": "eye"
+  }
+ ],
+ "loosen": {
+  "torso to kettlebell": [
+   4.5,
+   "the bell is held close to the chest, not pressed on it"
+  ]
+ },
+ "reasons": {}
+}
