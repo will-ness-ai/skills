@@ -1,4 +1,4 @@
-"""Check a move before rendering a single frame.   python lint.py <stem|all> [step seconds]
+"""Check a move before rendering a single frame.   python lint.py <name> [step seconds]
 Poses the real clothed mesh on every step and reports, in cm and degrees with the times:
   hit    a body part inside another body part, a prop or the floor          gap   a contact the move promises (rules=) that isn't there, near = a clearance it promises (target 'clear floor')
   joint  a joint past what a person can do                                  skin  cloth or skin stretched out of shape          jerk  sudden motion
@@ -6,7 +6,7 @@ Poses the real clothed mesh on every step and reports, in cm and degrees with th
   level  a limb or back that the card wants level isn't
   weight float hover hidden small hand  see sense.py              arc  a big swing with no key pose on the way
 Exit code 1 if anything fails, so make.sh and render.py can refuse to spend time on it."""
-import sys,os,glob,re,importlib,json,numpy as np
+import sys,os,re,importlib,numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[HERE,HERE+'/moves',HERE+'/examples']
 import bpy; from mathutils.bvhtree import BVHTree
 import solver as S, body as B
@@ -100,8 +100,6 @@ def spans(ts,dt):
         if t-r[-1][1]<dt*1.5: r[-1][1]=t
         else: r.append([t,t])
     return ', '.join(f'{a:.1f}-{b:.1f}s' if b>a else f'{a:.1f}s' for a,b in r)
-try: KNOWN=json.load(open(HERE+'/moves/known.json'))      # finished moves with a fault that a newer check found: {id:{what:[limit,why it stands for now]}}
-except Exception: KNOWN={}
 SPIN=float(os.environ.get('SPIN',200))
 def during(m,names,t): return any(a-1e-6<=t<=b+1e-6 for a,b in m.card and _when(m.card,names) or [])
 def _when(c,w):
@@ -147,7 +145,7 @@ def overall(m,F,add,n):
             arc=ang(a,b); tw=np.degrees(np.arccos(np.clip((np.trace(Ra.T@Rb)-1)/2,-1,1)))
             if max(arc,tw-20)>115: add('arc',f'hand.{s} swings or turns {max(arc,tw):.0f} degrees with no key pose between {t0:g} and {t1:g} s',max(arc,tw-20),115,t0)
 def lint(m,dt=.2,verbose=True):
-    F={}; allow=dict(getattr(m,'allow',{}) or {}); allow.update({k:v[0] for k,v in KNOWN.get(m.id,{}).items()}); JP=[]; m._xs=[]; m._hv=[]; m._el=[]
+    F={}; allow=dict(getattr(m,'allow',{}) or {}); JP=[]; m._xs=[]; m._hv=[]; m._el=[]
     def add(kind,what,v,lim,t):
         lim=allow.get(what,lim)
         if v>lim: k=(kind,what); w=F.setdefault(k,[v,lim,[]]); w[0]=max(w[0],v); w[2].append(t)
@@ -192,7 +190,5 @@ def lint(m,dt=.2,verbose=True):
     return F
 if __name__=='__main__':
     a=re.sub(r'\.py$','',os.path.basename(sys.argv[1]))
-    if a!='all' and not glob.glob(HERE+f'/moves/{a}*.py') and glob.glob(HERE+f'/examples/{a}*.py'): bad=sum(bool(lint(importlib.import_module(os.path.basename(f)[:-3]).MOVE,.25)) for f in sorted(glob.glob(HERE+f'/examples/{a}*.py'))); sys.stdout.flush(); os._exit(bad>0)
-    if a!='all' and not glob.glob(HERE+f'/moves/{a}*.py'): print(f'no move called {a}'); sys.stdout.flush(); os._exit(2)
-    st=[os.path.basename(f)[:-3] for f in sorted(glob.glob(HERE+'/moves/*.py'))] if a=='all' else [os.path.basename(f)[:-3] for f in sorted(glob.glob(HERE+f'/moves/{a}*.py'))]
-    bad=sum(bool(lint(importlib.import_module(s).MOVE,float(sys.argv[2]) if len(sys.argv)>2 else .2)) for s in st); sys.stdout.flush(); os._exit(bad>0)
+    if not any(os.path.exists(f'{HERE}/{d}/{a}.py') for d in('moves','examples')): print(f'no move called {a}'); sys.stdout.flush(); os._exit(2)
+    F=lint(importlib.import_module(a).MOVE,float(sys.argv[2]) if len(sys.argv)>2 else .2); sys.stdout.flush(); os._exit(bool(F))

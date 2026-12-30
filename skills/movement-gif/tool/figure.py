@@ -1,9 +1,9 @@
-"""Build the library's 3D figure from MakeHuman's CC0 base mesh.  Writes build/figure.blend and rest.npz (rest skeleton).
+"""Build the 3D figure from MakeHuman's CC0 base mesh.  Writes build/figure.blend and rest.npz (rest skeleton).
    python figure.py   (setup.sh runs it)"""
 import bpy, bmesh, sys, os, numpy as np, mh
 from mathutils import Vector, Matrix
 HERE=os.path.dirname(os.path.abspath(__file__))
-OUT=os.environ.get('EXLIB_OUT',os.path.join(HERE,'build')); os.makedirs(OUT,exist_ok=True)
+OUT=os.path.join(HERE,'build'); os.makedirs(OUT,exist_ok=True)
 PAL=dict(skin=(.80,.52,.38),shirt=(.075,.33,.245),pants=(.040,.046,.058),shoe=(.78,.75,.69),sole=(.75,.30,.16),hair=(.045,.028,.022),eye=(.9,.9,.88),iris=(.03,.02,.015),band=(.80,.27,.13))
 # ---------- base shape
 V,F,G=mh.load_obj()

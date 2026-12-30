@@ -1,5 +1,5 @@
 """one.py <stem> <seconds,...> [px] : single real renders, side by side, for a look before the full loop"""
-import sys,os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[HERE,HERE+'/moves']
+import sys,os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[HERE,HERE+'/moves',HERE+'/examples']
 import importlib, bpy, solver as S, rig as R, stage
 from PIL import Image
 st=sys.argv[1]; ts=[float(x) for x in sys.argv[2].split(',')]; px=int(sys.argv[3]) if len(sys.argv)>3 else 420

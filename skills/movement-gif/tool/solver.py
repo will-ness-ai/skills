@@ -71,12 +71,12 @@ except Exception: _FITS={}
 import cards as _C
 _CARDS=_C.load_all()
 class Move:
-    def __init__(s,id,title,seconds,view,stance=(.17,8),work=(),note='',props=(),rules=(),allow=None,**ch):
+    def __init__(s,id,title,seconds,view,stance=(.17,8),props=(),rules=(),allow=None,**ch):
         """stance=(half foot distance, toe-out deg); channels: pelvis=[(t,(left,fwd,up))], hips/spine/head=[(t,(fwd,side,twist))], heel=[(t,deg)], L/R/both=[(t,H(..))]
         Off the feet (lying, kneeling, sitting): body=[(t,(left,fwd,up, fwd bend,side,twist))] puts the middle of the hips anywhere in the room, and footL/footR/feet=[(t,K(..))] frees the feet.
         props=[dict(kind='box',size=(x,y,z),at=(left,fwd,up),rot=(deg about left,fwd,up),color='#hex') or kind='roller',radius,length]; add move=[(t,(left,fwd,up) offset)] to slide a prop along the loop.
-        Optional: upper=[(t,(fwd,side,twist))] bends just the upper back, glide=[(t,deg)] slides the head forward/back, breath=[(t,0..1)] swells belly and ribs (GIFs and sheets only)."""
-        s.id,s.title,s.T,s.view,s.stance,s.work,s.note,s.props=id,title,seconds,view,stance,work,note,list(props); s.own_rules,s.own_allow=list(rules),allow; s.card=_CARDS.get(id); s.rules,s.allow=(_C.rules(s.card),_C.allow(s.card)) if s.card and s.card.get('segments') else (s.own_rules,allow); s.ch=ch   # a move with a card gets its rules from the card
+        Optional: upper=[(t,(fwd,side,twist))] bends just the upper back, glide=[(t,deg)] slides the head forward/back, breath=[(t,0..1)] swells belly and ribs."""
+        s.id,s.title,s.T,s.view,s.stance,s.props=id,title,seconds,view,stance,list(props); s.own_rules,s.own_allow=list(rules),allow; s.card=_CARDS.get(id); s.rules,s.allow=(_C.rules(s.card),_C.allow(s.card)) if s.card and s.card.get('segments') else (s.own_rules,allow); s.ch=ch   # a move with a card gets its rules from the card
         for k in('L','R'): s.ch.setdefault(k,ch.get('both'))
         s.apply_fit(_FITS.get(id,{}))
         for k in('L','R'):

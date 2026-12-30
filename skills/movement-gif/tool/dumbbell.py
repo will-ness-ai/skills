@@ -1,4 +1,4 @@
-"""A hex dumbbell from plain boxes and one roller, so the renderer, the lint and the web viewer all understand it.
+"""A hex dumbbell from plain boxes and one roller, so the renderer and the checks both understand it.
    dumbbell(near end's middle: left, fwd) -> list of props, all named 'dumbbell'.  The handle points away from the head."""
 import math
 def dumbbell(left=0,fwd=.83,half=.062,end=.085,grip=.125):

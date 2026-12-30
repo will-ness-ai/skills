@@ -2,7 +2,7 @@
 Moves the named numbers until every rule holds and nothing is inside anything else, then saves the small corrections in moves/fits.json (solver applies them)."""
 import sys,os,json,importlib,copy,numpy as np
 from multiprocessing import Pool
-HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[HERE,HERE+'/moves']; stem=sys.argv[1]
+HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[HERE,HERE+'/moves',HERE+'/examples']; stem=sys.argv[1]
 import solver as S; FJ=HERE+'/moves/fits.json'; FITS=json.load(open(FJ)) if os.path.exists(FJ) else {}
 import lint as L, body as B
 BASE=importlib.import_module(stem); ID=BASE.MOVE.id; old=dict(FITS.get(ID,{}))

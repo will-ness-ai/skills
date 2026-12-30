@@ -1,9 +1,10 @@
-"""The move card: one JSON file per move, cards/<file>.json. It is the only place where contacts, clearances, straight limbs, views, sources, reps and cue are written.
-lint.py gets its rules from here, `move.py add` gets the library entry and credits from here. `move.py new` writes an empty one.
+"""The move card: one JSON file per move, cards/<file>.json. It is the only place where contacts, clearances, straight limbs, sources and cue are written.
+lint.py gets its rules from here, and the finished GIF gets its credits from here. `move.py new` writes an empty one. examples/dead_bug.json is a finished one.
 Fields
   position   supine prone side kneeling all-fours standing wall hanging sitting        sides  "each side" | "alternates" | "both together"
   sources    3 or more, from different sites: {"url","by","kind": clinic|organisation|teacher|study|video,"teaches": one line in your own words}
-  caution    who should skip or ease it, 15 words at most, shown after the cue; or "none"
+  caution    who should skip or ease it, 15 words at most; or "none"
+  cue        the one thing that makes the move work, 30 words at most, for whoever follows it
   version    which version is shown and why, one line. disagree: what the sources differ on, or "nothing"
   pictures   {"start": file or link you looked at, "end": ...} or {"none": why}
   segments   [["name", from, to, "the one thing that happens"], ...] back to back over the whole loop. hold: names of the held ones
@@ -19,10 +20,9 @@ HERE=os.path.dirname(os.path.abspath(__file__)); BODY='head neck torso pelvis up
 RESTS={'supine':['lowback','pelvis','head'],'prone':['pelvis'],'side':['pelvis','head'],'kneeling':['shin.L','shin.R'],'all-fours':['hand.L','hand.R','shin.L','shin.R'],'standing':['foot.L','foot.R'],'wall':['foot.L','foot.R'],'hanging':['hand.L','hand.R'],'sitting':['pelvis']}
 TOL={'lowback':2.5,'pelvis':1.5,'back':.8,'torso':1.,'seat':1.,'head':1.,'thigh.L':1.5,'thigh.R':1.5}; BENT={'elbow':20,'knee':10}
 KINDS=('clinic','organisation','teacher','study','video')
-def path(stem): return f'{HERE}/cards/{stem}.json'
 def load_all():
     o={}
-    for f in glob.glob(HERE+'/cards/*.json'):
+    for f in glob.glob(HERE+'/examples/*.json')+glob.glob(HERE+'/cards/*.json'):
         try: c=json.load(open(f)); o[c['id']]=c
         except Exception as e: print(f'{f}: not valid JSON ({e})')
     return o
@@ -42,7 +42,7 @@ def rules(c):
     for p,*w in c.get('level',[]): r+=[(p,'level',10,a,b) for a,b in when(c,w[0] if w else 'all')]
     return r
 def allow(c): return {k:v[0] for k,v in c.get('loosen',{}).items()}
-NEED='id title set position sides reps cue teacher sources version disagree pictures segments hold touch show mistakes caution'.split()
+NEED='id title position sides cue sources version disagree pictures segments hold touch show mistakes caution'.split()
 def problems(c,m=None):
     """everything about the card that a script can judge. m, the Move, adds the checks that compare the two"""
     P=[]; no=P.append; R=c.get('reasons',{}); fill=lambda v:isinstance(v,str) and (not v.strip() or v.strip().startswith('TODO'))
@@ -54,9 +54,8 @@ def problems(c,m=None):
         if fill(v) or len(v.split())<3: no(f'{k}: give the reason in a few words')
     if c['position'] not in RESTS: no(f"position: use one of {', '.join(RESTS)}")
     if c['sides'] not in('each side','alternates','both together'): no('sides: "each side", "alternates" or "both together"')
-    if c['sides']=='each side' and 'side' not in c['reps'].lower(): no('reps: say "each side" or "a side"')
     n=len(c['cue'].split()); n>30 and no(f'cue: {n} words, keep it to 30'); re.search(r'https?:',c['cue']) and no('cue: no links')
-    if len(c['caution'].split())>15: no('caution: keep it to 15 words, it is shown after the cue')
+    if len(c['caution'].split())>15: no('caution: keep it to 15 words')
     S=c['sources']; sites={'.'.join(urlparse(s.get('url','')).netloc.split('.')[-2:]) for s in S}
     for s in S:
         if not re.match(r'https?://[^ ]+\.[^ ]+',s.get('url','')): no(f"sources: {s.get('by','?')} needs its https address")

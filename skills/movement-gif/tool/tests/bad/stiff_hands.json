@@ -1,12 +1,9 @@
 {
- "id": "core-1",
+ "id": "stiff-hands",
  "title": "Dead bug",
- "set": "Core",
  "position": "supine",
  "sides": "alternates",
- "reps": "8 each side, slowly",
  "cue": "Reach one arm back and the other leg long, without letting your low back leave the mat. Breathe out as you reach.",
- "teacher": "https://www.nasm.org/resource-center/exercise-library/dead-bug",
  "caution": "none",
  "sources": [
   {
@@ -34,132 +31,36 @@
   "none": "the pages' pictures could not be opened"
  },
  "segments": [
-  [
-   "set",
-   0,
-   0.4,
-   "both arms up, knees over hips"
-  ],
-  [
-   "reach right",
-   0.4,
-   1.9,
-   "right arm and left leg lower"
-  ],
-  [
-   "hold right",
-   1.9,
-   2.6,
-   "long line, back flat"
-  ],
-  [
-   "back right",
-   2.6,
-   4.0,
-   "return"
-  ],
-  [
-   "set again",
-   4.0,
-   4.4,
-   "both up"
-  ],
-  [
-   "reach left",
-   4.4,
-   5.9,
-   "left arm and right leg lower"
-  ],
-  [
-   "hold left",
-   5.9,
-   6.6,
-   "long line, back flat"
-  ],
-  [
-   "back left",
-   6.6,
-   8.0,
-   "return"
-  ]
+  ["set", 0, 0.4, "both arms up, knees over hips"],
+  ["reach right", 0.4, 1.9, "right arm and left leg lower"],
+  ["hold right", 1.9, 2.6, "long line, back flat"],
+  ["back right", 2.6, 4.0, "return"],
+  ["set again", 4.0, 4.4, "both up"],
+  ["reach left", 4.4, 5.9, "left arm and right leg lower"],
+  ["hold left", 5.9, 6.6, "long line, back flat"],
+  ["back left", 6.6, 8.0, "return"]
  ],
- "hold": [
-  "hold right",
-  "hold left"
- ],
+ "hold": ["hold right", "hold left"],
  "touch": [
-  [
-   "lowback",
-   "mat",
-   "all"
-  ],
-  [
-   "pelvis",
-   "mat",
-   "all"
-  ],
-  [
-   "head",
-   "mat",
-   "all"
-  ],
-  [
-   "back",
-   "mat",
-   "all"
-  ]
+  ["lowback", "mat", "all"],
+  ["pelvis", "mat", "all"],
+  ["head", "mat", "all"],
+  ["back", "mat", "all"]
  ],
  "clear": [
-  [
-   "foot.L",
-   "mat",
-   5,
-   "all"
-  ],
-  [
-   "foot.R",
-   "mat",
-   5,
-   "all"
-  ],
-  [
-   "hand.R",
-   "floor",
-   5,
-   "all"
-  ],
-  [
-   "hand.L",
-   "floor",
-   5,
-   "all"
-  ]
+  ["foot.L", "mat", 5, "all"],
+  ["foot.R", "mat", 5, "all"],
+  ["hand.R", "floor", 5, "all"],
+  ["hand.L", "floor", 5, "all"]
  ],
  "straight": [
-  [
-   "elbow.L",
-   "all"
-  ],
-  [
-   "elbow.R",
-   "all"
-  ],
-  [
-   "knee.L",
-   "hold right"
-  ],
-  [
-   "knee.R",
-   "hold left"
-  ]
+  ["elbow.L", "all"],
+  ["elbow.R", "all"],
+  ["knee.L", "hold right"],
+  ["knee.R", "hold left"]
  ],
  "lifts": {},
- "show": [
-  "head",
-  "foot.L",
-  "foot.R",
-  "hand.L"
- ],
+ "show": ["head", "foot.L", "foot.R", "hand.L"],
  "mistakes": [
   {
    "what": "low back arches",
