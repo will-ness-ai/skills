@@ -1,0 +1,3 @@
+interface:
+  display_name: "Exercise in 3D"
+  short_description: "Turn a movement into a looping 3D GIF, checked before it renders"

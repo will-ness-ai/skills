@@ -1,0 +1,125 @@
+{
+ "id": "chest-press",
+ "title": "Chest press",
+ "position": "sitting",
+ "sides": "both together",
+ "cue": "Press forward until your arms are nearly straight. Keep your shoulder blades on the pad.",
+ "caution": "Ease the range if the front of your shoulder pinches.",
+ "sources": [
+  {
+   "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/chest-press/vid-20084687",
+   "by": "Mayo Clinic",
+   "kind": "clinic",
+   "teaches": "Handles at or just below shoulder height, elbows never locked, upper arms no further back than the body"
+  },
+  {
+   "url": "https://www.nasm.org/resource-center/exercise-library/chest-press-machine",
+   "by": "National Academy of Sports Medicine",
+   "kind": "organisation",
+   "teaches": "Handles at mid-chest, palms facing each other, elbows about 45 degrees out"
+  },
+  {
+   "url": "https://www.acefitness.org/resources/everyone/exercise-library/188/seated-chest-press/",
+   "by": "American Council on Exercise",
+   "kind": "organisation",
+   "teaches": "Back fully supported, feet flat, shoulder blades stay on the rest"
+  }
+ ],
+ "version": "Upright handles at mid-chest with the palms facing each other, as NASM teaches",
+ "disagree": "Handle height: mid-chest or just under the shoulders",
+ "pictures": {
+  "none": "No pictures compared: the sites that opened gave text only, so the poses follow the written steps"
+ },
+ "segments": [
+  [
+   "set",
+   0,
+   0.4,
+   "Hands beside the chest"
+  ],
+  [
+   "press",
+   0.4,
+   1.8,
+   "The handles go forward"
+  ],
+  [
+   "long",
+   1.8,
+   2.4,
+   "Arms are almost straight"
+  ],
+  [
+   "return",
+   2.4,
+   4.8,
+   "The handles come back slowly"
+  ],
+  [
+   "rest",
+   4.8,
+   5.6,
+   "Hands are beside the chest again"
+  ]
+ ],
+ "hold": [
+  "long"
+ ],
+ "touch": [
+  [
+   "pelvis",
+   "seat",
+   "all"
+  ],
+  [
+   "back",
+   "backrest",
+   "all"
+  ],
+  [
+   "foot.L",
+   "floor",
+   "all"
+  ],
+  [
+   "foot.R",
+   "floor",
+   "all"
+  ],
+  [
+   "hand.L",
+   "handle",
+   "all"
+  ],
+  [
+   "hand.R",
+   "handle",
+   "all"
+  ]
+ ],
+ "clear": [],
+ "straight": [],
+ "level": [],
+ "lifts": {},
+ "show": [
+  "head",
+  "hand.L",
+  "hand.R"
+ ],
+ "mistakes": [
+  {
+   "what": "Back coming off the pad",
+   "check": "touch"
+  },
+  {
+   "what": "Elbows flared to shoulder height",
+   "check": "eye"
+  },
+  {
+   "what": "Locking the elbows",
+   "check": "eye"
+  }
+ ],
+ "loosen": {},
+ "reasons": {}
+}

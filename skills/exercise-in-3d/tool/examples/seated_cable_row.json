@@ -1,0 +1,183 @@
+{
+ "id": "seated-cable-row",
+ "title": "Seated cable row",
+ "position": "sitting",
+ "sides": "both together",
+ "cue": "Sit tall and keep your torso still. Drive your elbows straight back past your ribs until the handle reaches your stomach, then let your arms go long slowly.",
+ "caution": "Ease off if your lower back rounds or hurts; reach only to a mild stretch.",
+ "sources": [
+  {
+   "url": "https://acefitness.org/exerciselibrary/48/seated-row",
+   "by": "American Council on Exercise",
+   "kind": "organisation",
+   "teaches": "Narrow handle, knees bent, back straight, elbows close to the ribs, handle to the front of the stomach, pause a second, return slowly"
+  },
+  {
+   "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/seated-row/vid-20084688",
+   "by": "Mayo Clinic",
+   "kind": "clinic",
+   "teaches": "Knees stay bent, the cable comes to the waist, no leaning forward on the way back"
+  },
+  {
+   "url": "https://www.unmc.edu/cfhl/_documents/cable_row_video_transcript.txt",
+   "by": "University of Nebraska Medical Center",
+   "kind": "clinic",
+   "teaches": "Knees slightly bent, chest up, torso still, handle to the stomach, arms long again without leaning forward"
+  },
+  {
+   "url": "https://legionathletics.com/seated-cable-row",
+   "by": "Legion Athletics",
+   "kind": "teacher",
+   "teaches": "V-handle with the palms facing each other, elbows close, forearms about level at the end, shoulders down, no heaving back"
+  }
+ ],
+ "version": "Close V-handle, palms facing each other, torso upright and still, as most sources teach",
+ "disagree": "Legion Athletics allows a slight lean at each end; the others keep the torso still",
+ "pictures": {
+  "none": "No pictures compared: the sites that opened gave text only, so the pose follows the written steps"
+ },
+ "segments": [
+  [
+   "reach",
+   0,
+   0.5,
+   "Arms are long with a tall back"
+  ],
+  [
+   "pull",
+   0.5,
+   1.8,
+   "The elbows drive straight back"
+  ],
+  [
+   "squeeze",
+   1.8,
+   2.6,
+   "The handle pauses at the stomach"
+  ],
+  [
+   "return",
+   2.6,
+   5.0,
+   "The arms go long slowly"
+  ],
+  [
+   "long",
+   5.0,
+   5.8,
+   "Arms are long again"
+  ]
+ ],
+ "hold": [
+  "squeeze"
+ ],
+ "touch": [
+  [
+   "pelvis",
+   "seat",
+   "all"
+  ],
+  [
+   "foot.L",
+   "foot plate",
+   "all"
+  ],
+  [
+   "foot.R",
+   "foot plate",
+   "all"
+  ],
+  [
+   "hand.L",
+   "handle",
+   "all"
+  ],
+  [
+   "hand.R",
+   "handle",
+   "all"
+  ],
+  [
+   "hand.L",
+   "torso",
+   "squeeze"
+  ],
+  [
+   "hand.R",
+   "torso",
+   "squeeze"
+  ]
+ ],
+ "clear": [
+  [
+   "hand.L",
+   "hand.R",
+   0.5,
+   "all"
+  ],
+  [
+   "hand.L",
+   "thigh.L",
+   3,
+   "all"
+  ],
+  [
+   "hand.R",
+   "thigh.R",
+   3,
+   "all"
+  ]
+ ],
+ "straight": [
+  [
+   "elbow.L",
+   [
+    "reach",
+    "long"
+   ]
+  ],
+  [
+   "elbow.R",
+   [
+    "reach",
+    "long"
+   ]
+  ]
+ ],
+ "lifts": {},
+ "show": [
+  "head",
+  "hand.L",
+  "foot.L",
+  "uparm.L",
+  "forearm.L"
+ ],
+ "mistakes": [
+  {
+   "what": "Leaning back to heave the weight",
+   "check": "eye"
+  },
+  {
+   "what": "Rounding the back when the arms go long",
+   "check": "eye"
+  },
+  {
+   "what": "Shrugging the shoulders toward the ears",
+   "check": "eye"
+  },
+  {
+   "what": "Stopping with the arms still bent",
+   "check": "straight"
+  },
+  {
+   "what": "Elbows flaring out wide",
+   "check": "eye"
+  },
+  {
+   "what": "Stopping before the handle reaches the stomach",
+   "check": "touch"
+  }
+ ],
+ "loosen": {},
+ "reasons": {}
+}

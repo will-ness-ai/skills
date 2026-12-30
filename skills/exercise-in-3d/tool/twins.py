@@ -1,0 +1,22 @@
+"""Find frames that look the same, so each picture is rendered once.
+   A move that goes out and comes back the same way, or holds still, needs far fewer renders.
+   python twins.py <name>   shows frames needed / frames in the loop"""
+import sys,os,numpy as np
+HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[HERE,HERE+'/moves',HERE+'/examples']
+import solver as S, body as B, place as W
+FPS=12.5
+def twins(m,n,px=640,tol=.45):
+    """for each frame the index of the frame to render; tol is in pixels"""
+    lim=tol*m.view['height']/px; V=[]
+    for i in range(n):
+        t=m.T*i/n; X=B.skin(*S.solve(m,t))[::11].reshape(-1)
+        V.append((X,np.concatenate([W.corners(p,w) for p,w in zip(m.props,W.props(m,t)) if p.get('move') or W.follows(p)] or [np.zeros((1,3))])))
+    rep=[]; keep=[]
+    for i,(x,p) in enumerate(V):
+        best=min(((np.abs(x-V[j][0]).max(),j) for j in keep if np.abs(p-V[j][1]).max()<lim),default=(9,0))
+        if best[0]<lim: rep.append(best[1])
+        else: keep.append(i); rep.append(i)
+    return rep
+if __name__=='__main__':
+    import importlib
+    m=importlib.import_module(sys.argv[1]).MOVE; n=round(m.T*FPS); print(f'{len(set(twins(m,n)))} of {n} frames to render')

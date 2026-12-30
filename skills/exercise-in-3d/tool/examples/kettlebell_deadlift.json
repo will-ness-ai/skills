@@ -1,0 +1,124 @@
+{
+ "id": "kettlebell-deadlift",
+ "title": "Kettlebell deadlift",
+ "position": "standing",
+ "sides": "both together",
+ "cue": "Push your hips straight back and keep your back long. Your arms just hang; your hips do the lifting.",
+ "caution": "Skip it with a sore back, or pain running down a leg.",
+ "sources": [
+  {
+   "url": "https://www.nasm.org/resource-center/exercise-library/kettlebell-deadlift",
+   "by": "National Academy of Sports Medicine",
+   "kind": "organisation",
+   "teaches": "Kettlebell between the feet, hinge with a neutral spine, drive the hips forward to stand; too much knee makes it a squat"
+  },
+  {
+   "url": "https://www.hss.edu/health-library/move-better/lower-back-pain-after-deadlift",
+   "by": "Hospital for Special Surgery",
+   "kind": "clinic",
+   "teaches": "Send the hips back as if to touch a wall; stop for sharp pain or pain with numbness"
+  },
+  {
+   "url": "https://repfitness.com/blogs/training/kettlebell-deadlift",
+   "by": "REP Fitness",
+   "kind": "teacher",
+   "teaches": "Handle over the middle of the foot, slight knee bend, touch the floor lightly, no leaning back at the top"
+  }
+ ],
+ "version": "Two hands on one kettlebell between the feet, touching the floor each time",
+ "disagree": "Feet at hip width or wider; this one is wider, so the arms pass between the knees",
+ "pictures": {
+  "none": "No pictures compared: the sites that opened gave text only, so the poses follow the written steps"
+ },
+ "segments": [
+  [
+   "stand",
+   0,
+   0.5,
+   "Tall, the kettlebell hangs in front of the thighs"
+  ],
+  [
+   "hinge",
+   0.5,
+   2.1,
+   "The hips go back and the kettlebell sinks between the feet"
+  ],
+  [
+   "floor",
+   2.1,
+   2.7,
+   "It touches the floor lightly"
+  ],
+  [
+   "rise",
+   2.7,
+   4.3,
+   "The hips drive forward"
+  ],
+  [
+   "tall",
+   4.3,
+   5.4,
+   "Standing tall again"
+  ]
+ ],
+ "hold": [
+  "floor"
+ ],
+ "touch": [
+  [
+   "foot.L",
+   "floor",
+   "all"
+  ],
+  [
+   "foot.R",
+   "floor",
+   "all"
+  ],
+  [
+   "hand.L",
+   "kettlebell",
+   "all"
+  ],
+  [
+   "hand.R",
+   "kettlebell",
+   "all"
+  ]
+ ],
+ "clear": [],
+ "straight": [
+  [
+   "elbow.L",
+   "all"
+  ],
+  [
+   "elbow.R",
+   "all"
+  ]
+ ],
+ "level": [],
+ "lifts": {},
+ "show": [
+  "head",
+  "hand.L",
+  "foot.L"
+ ],
+ "mistakes": [
+  {
+   "what": "Lifting with bent arms",
+   "check": "straight"
+  },
+  {
+   "what": "Rounding the back",
+   "check": "eye"
+  },
+  {
+   "what": "Squatting instead of hinging",
+   "check": "eye"
+  }
+ ],
+ "loosen": {},
+ "reasons": {}
+}

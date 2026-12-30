@@ -1,0 +1,16 @@
+"""Apply solved poses to the Blender rig."""
+import numpy as np, solver as S
+from mathutils import Matrix
+def apply(rig,D,P):
+    pb=rig.pose.bones; PM={}
+    for i,n in enumerate(S.NAMES):
+        rb=rig.data.bones[n].matrix_local; M=(Matrix.Translation(P[n])@Matrix(D[n]).to_4x4()@rb.to_3x3().to_4x4()); PM[n]=M; p=S.PAR[i]
+        if p<0: B=rb.inverted()@M
+        else: pn=S.NAMES[p]; B=(PM[pn]@rig.data.bones[pn].matrix_local.inverted()@rb).inverted()@M
+        b=pb[n]; b.rotation_mode='QUATERNION'; b.rotation_quaternion=B.to_quaternion()
+        if p<0: b.location=B.to_translation()
+    breathe(rig,D.get('_breath',0))
+BREATH={'spine05':.02,'spine04':.10,'spine03':.07,'spine02':.05}
+def breathe(rig,v):
+    for n in S.NAMES: rig.data.bones[n].inherit_scale='NONE'
+    for n,k in BREATH.items(): rig.pose.bones[n].scale=(1+.45*k*v,1,1+k*v)

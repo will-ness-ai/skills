@@ -1,0 +1,233 @@
+[
+ {
+  "name": "the finished example passes",
+  "base": "dead_bug",
+  "change": {},
+  "says": ""
+ },
+ {
+  "name": "only two sites",
+  "base": "dead_bug",
+  "change": {
+   "sources": [
+    {
+     "url": "https://www.nasm.org/resource-center/exercise-library/dead-bug",
+     "by": "NASM",
+     "kind": "organisation",
+     "teaches": "arms up, hips and knees at 90, lower the opposite pair, low back stays down"
+    },
+    {
+     "url": "https://www.health.harvard.edu/exercise-and-fitness/the-many-benefits-of-the-dead-bug",
+     "by": "Harvard Health",
+     "kind": "clinic",
+     "teaches": "opposite arm and leg, slow, back flat"
+    },
+    {
+     "url": "https://www.nasm.org/resource-center/exercise-library/dead-bug",
+     "by": "NASM again",
+     "kind": "organisation",
+     "teaches": "arms up, hips and knees at 90, lower the opposite pair, low back stays down"
+    }
+   ]
+  },
+  "says": "different sites"
+ },
+ {
+  "name": "no clinic or organisation",
+  "base": "dead_bug",
+  "change": {
+   "sources": [
+    {
+     "url": "https://www.nasm.org/resource-center/exercise-library/dead-bug",
+     "by": "NASM",
+     "kind": "teacher",
+     "teaches": "arms up, hips and knees at 90, lower the opposite pair, low back stays down"
+    },
+    {
+     "url": "https://www.health.harvard.edu/exercise-and-fitness/the-many-benefits-of-the-dead-bug",
+     "by": "Harvard Health",
+     "kind": "teacher",
+     "teaches": "opposite arm and leg, slow, back flat"
+    },
+    {
+     "url": "https://www.onepeloton.com/blog/dead-bug-exercise",
+     "by": "Peloton",
+     "kind": "teacher",
+     "teaches": "leg long, heel just above the floor"
+    }
+   ]
+  },
+  "says": "at least one clinic"
+ },
+ {
+  "name": "left out the caution",
+  "base": "dead_bug",
+  "change": {
+   "caution": ""
+  },
+  "says": "caution: missing"
+ },
+ {
+  "name": "unfinished template",
+  "base": "dead_bug",
+  "change": {
+   "version": "TODO"
+  },
+  "says": "version: missing"
+ },
+ {
+  "name": "cue too long",
+  "base": "dead_bug",
+  "change": {
+   "cue": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word "
+  },
+  "says": "keep it to 30"
+ },
+ {
+  "name": "gap between segments",
+  "base": "dead_bug",
+  "change": {
+   "segments": [
+    ["set", 0, 0.4, "both arms up, knees over hips"],
+    ["x", 0.6, 1.9, "gap"],
+    ["hold right", 1.9, 2.6, "long line, back flat"],
+    ["back right", 2.6, 4.0, "return"],
+    ["set again", 4.0, 4.4, "both up"],
+    ["reach left", 4.4, 5.9, "left arm and right leg lower"],
+    ["hold left", 5.9, 6.6, "long line, back flat"],
+    ["back left", 6.6, 8.0, "return"]
+   ]
+  },
+  "says": "starts at"
+ },
+ {
+  "name": "two moves in one segment",
+  "base": "dead_bug",
+  "change": {
+   "segments": [
+    ["set", 0, 0.4, "arms up and then knees up"],
+    ["reach right", 0.4, 1.9, "right arm and left leg lower"],
+    ["hold right", 1.9, 2.6, "long line, back flat"],
+    ["back right", 2.6, 4.0, "return"],
+    ["set again", 4.0, 4.4, "both up"],
+    ["reach left", 4.4, 5.9, "left arm and right leg lower"],
+    ["hold left", 5.9, 6.6, "long line, back flat"],
+    ["back left", 6.6, 8.0, "return"]
+   ]
+  },
+  "says": "split it"
+ },
+ {
+  "name": "hold too short",
+  "base": "dead_bug",
+  "change": {
+   "segments": [
+    ["set", 0, 0.4, "both arms up, knees over hips"],
+    ["reach right", 0.4, 1.9, "right arm and left leg lower"],
+    ["hold right", 1.9, 2.2, "x"],
+    ["back right", 2.2, 4.0, "x"],
+    ["set again", 4.0, 4.4, "both up"],
+    ["reach left", 4.4, 5.9, "left arm and right leg lower"],
+    ["hold left", 5.9, 6.6, "long line, back flat"],
+    ["back left", 6.6, 8.0, "return"]
+   ]
+  },
+  "says": "shorter than 0.5"
+ },
+ {
+  "name": "no key pose at a boundary",
+  "base": "dead_bug",
+  "change": {
+   "segments": [
+    ["set", 0, 0.4, "both arms up, knees over hips"],
+    ["reach right", 0.4, 1.5, "x"],
+    ["hold right", 1.5, 2.6, "x"],
+    ["back right", 2.6, 4.0, "return"],
+    ["set again", 4.0, 4.4, "both up"],
+    ["reach left", 4.4, 5.9, "left arm and right leg lower"],
+    ["hold left", 5.9, 6.6, "long line, back flat"],
+    ["back left", 6.6, 8.0, "return"]
+   ]
+  },
+  "says": "no key pose at the segment boundary"
+ },
+ {
+  "name": "a supine move that forgot the low back",
+  "base": "dead_bug",
+  "change": {
+   "touch": [
+    ["pelvis", "mat", "all"],
+    ["head", "mat", "all"],
+    ["back", "mat", "all"]
+   ]
+  },
+  "says": "rests on its lowback"
+ },
+ {
+  "name": "contact with a prop that is not there",
+  "base": "dead_bug",
+  "change": {
+   "touch": [
+    ["lowback", "mat", "all"],
+    ["pelvis", "mat", "all"],
+    ["head", "mat", "all"],
+    ["back", "mat", "all"],
+    ["foot.L", "bench"]
+   ]
+  },
+  "says": "no prop called bench"
+ },
+ {
+  "name": "limit loosened without a reason",
+  "base": "dead_bug",
+  "change": {
+   "loosen": {
+    "head in mat": [3, ""]
+   }
+  },
+  "says": "needs [limit, reason]"
+ },
+ {
+  "name": "loop too long",
+  "base": "dead_bug",
+  "change": {
+   "segments": [
+    ["set", 0, 0.4, "both arms up, knees over hips"],
+    ["reach right", 0.4, 1.9, "right arm and left leg lower"],
+    ["hold right", 1.9, 2.6, "long line, back flat"],
+    ["back right", 2.6, 4.0, "return"],
+    ["set again", 4.0, 4.4, "both up"],
+    ["reach left", 4.4, 5.9, "left arm and right leg lower"],
+    ["hold left", 5.9, 6.6, "long line, back flat"],
+    ["back left", 6.6, 12, "return"]
+   ]
+  },
+  "says": "keep it between"
+ },
+ {
+  "name": "mistake that nothing checks",
+  "base": "dead_bug",
+  "change": {
+   "mistakes": [
+    {
+     "what": "low back arches"
+    }
+   ]
+  },
+  "says": "each needs what"
+ },
+ {
+  "name": "the bird dog card passes",
+  "base": "bird_dog",
+  "change": {},
+  "says": ""
+ },
+ {
+  "name": "a caution too long to read",
+  "base": "dead_bug",
+  "change": {
+   "caution": "word word word word word word word word word word word word word word word word "
+  },
+  "says": "15 words"
+ }
+]

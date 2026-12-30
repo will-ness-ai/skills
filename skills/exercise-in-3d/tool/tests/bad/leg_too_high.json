@@ -1,0 +1,119 @@
+{
+ "id": "leg-too-high",
+ "title": "Bird dog",
+ "position": "all-fours",
+ "sides": "alternates",
+ "cue": "Reach one arm and the opposite leg long, not high. Keep your hips level, as if a glass of water sat on your low back.",
+ "caution": "Stop if your back hurts. With sore wrists, lift only the leg",
+ "sources": [
+  {
+   "url": "https://www.hss.edu/health-library/move-better/best-back-exercises",
+   "by": "HSS, Brian Goonan PT",
+   "kind": "clinic",
+   "teaches": "toes point down and the sole presses to the wall behind; leg not too high, torso level, 5 second holds"
+  },
+  {
+   "url": "https://www.health.harvard.edu/exercise-and-fitness/bird-dog-exercise-for-your-core-how-to-do-it-safely",
+   "by": "Harvard Health",
+   "kind": "clinic",
+   "teaches": "arm and leg parallel to the floor and never above the trunk; hips and shoulders square; do not look up"
+  },
+  {
+   "url": "https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/14/bird-dog",
+   "by": "ACE",
+   "kind": "organisation",
+   "teaches": "knees under hips, hands under shoulders; lift only as high as the low back stays still"
+  },
+  {
+   "url": "https://www.nasm.org/resource-center/exercise-library/bird-dog",
+   "by": "NASM",
+   "kind": "organisation",
+   "teaches": "opposite arm and leg, straight line, neutral spine, alternate with control"
+  }
+ ],
+ "version": "opposite arm and leg together, long and level, alternating with a hold, because all four teach it",
+ "disagree": "how long to hold (a moment to 5 seconds or more), and whether to alternate or finish one side first",
+ "pictures": {
+  "none": "the pages' pictures could not be opened; the pose comes from the written instructions"
+ },
+ "segments": [
+  ["set", 0, 0.5, "hands under shoulders, knees under hips"],
+  ["reach right", 0.5, 2.1, "right arm and left leg slide out and lift"],
+  ["hold right", 2.1, 3.6, "long line, hips level"],
+  ["back right", 3.6, 5.0, "return to hands and knees"],
+  ["set again", 5.0, 5.5, "both hands and knees down"],
+  ["reach left", 5.5, 7.1, "left arm and right leg slide out and lift"],
+  ["hold left", 7.1, 8.6, "long line, hips level"],
+  ["back left", 8.6, 10.0, "return to hands and knees"]
+ ],
+ "hold": ["hold right", "hold left"],
+ "touch": [
+  [
+   "hand.L",
+   "mat",
+   ["set", "reach right", "hold right", "back right", "set again"]
+  ],
+  [
+   "shin.R",
+   "mat",
+   ["set", "reach right", "hold right", "back right", "set again"]
+  ],
+  [
+   "hand.R",
+   "mat",
+   ["set again", "reach left", "hold left", "back left", "set"]
+  ],
+  [
+   "shin.L",
+   "mat",
+   ["set again", "reach left", "hold left", "back left", "set"]
+  ]
+ ],
+ "clear": [
+  ["hand.R", "mat", 35, "hold right"],
+  ["foot.L", "mat", 30, "hold right"],
+  ["shin.L", "mat", 30, "hold right"],
+  ["hand.L", "mat", 35, "hold left"],
+  ["foot.R", "mat", 30, "hold left"],
+  ["shin.R", "mat", 30, "hold left"]
+ ],
+ "straight": [
+  ["elbow.R", "hold right"],
+  ["knee.L", "hold right"],
+  ["elbow.L", "hold left"],
+  ["knee.R", "hold left"]
+ ],
+ "lifts": {},
+ "show": ["head", "hand.R", "hand.L", "foot.L", "foot.R"],
+ "mistakes": [
+  {
+   "what": "low back sags or arches",
+   "check": "level"
+  },
+  {
+   "what": "hips roll open or one drops",
+   "check": "eye"
+  },
+  {
+   "what": "leg or arm lifted above the trunk",
+   "check": "eye"
+  },
+  {
+   "what": "looking up",
+   "check": "eye"
+  },
+  {
+   "what": "knee or elbow left bent",
+   "check": "straight"
+  }
+ ],
+ "loosen": {},
+ "reasons": {},
+ "level": [
+  ["arm.R", "hold right"],
+  ["leg.L", "hold right"],
+  ["arm.L", "hold left"],
+  ["leg.R", "hold left"],
+  ["back", "all"]
+ ]
+}

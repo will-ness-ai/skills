@@ -1,0 +1,22 @@
+{
+ "id": "wall-angels",
+ "title": "Wall angels",
+ "position": "wall",
+ "segments": [
+  ["set", 0, 0.4, "w"],
+  ["up", 0.4, 2.7, "up"],
+  ["top", 2.7, 3.3, "hold"],
+  ["down", 3.3, 6, "down"]
+ ],
+ "hold": ["top"],
+ "touch": [
+  ["back", "wall", "all"],
+  ["head", "wall", "all"],
+  ["forearm.L", "wall", "all"],
+  ["forearm.R", "wall", "all"],
+  ["hand.L", "wall", "all"],
+  ["hand.R", "wall", "all"]
+ ],
+ "show": ["hand.L", "hand.R", "head"],
+ "reasons": {}
+}

@@ -1,0 +1,134 @@
+{
+ "id": "leg-press",
+ "title": "Leg press",
+ "position": "sitting",
+ "sides": "both together",
+ "cue": "Press through your whole foot and stop before your knees lock. Keep your hips and back on the pads.",
+ "caution": "Ask first after a hip, knee or back injury.",
+ "sources": [
+  {
+   "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/leg-press/vid-20084684",
+   "by": "Mayo Clinic",
+   "kind": "clinic",
+   "teaches": "Feet shoulder width, no deeper than a right angle at the knee, knees over the feet, never locked"
+  },
+  {
+   "url": "https://www.ummhealth.org/health-library/leg-and-knee-exercises-leg-press",
+   "by": "UMass Memorial Health",
+   "kind": "clinic",
+   "teaches": "Back and tailbone flat on the rest, heels flat, press until almost straight"
+  },
+  {
+   "url": "https://www.nike.com/a/leg-press-muscles-worked",
+   "by": "Nike",
+   "kind": "teacher",
+   "teaches": "Feet in the middle of the plate, hips and back stay still, bend to about a right angle"
+  }
+ ],
+ "version": "The seated machine with a sliding foot plate, the kind the two clinics describe",
+ "disagree": "Nothing that matters: all three stop short of locked knees",
+ "pictures": {
+  "none": "No pictures compared: the sites that opened gave text only, so the poses follow the written steps"
+ },
+ "segments": [
+  [
+   "set",
+   0,
+   0.4,
+   "Knees bent to about a right angle"
+  ],
+  [
+   "press",
+   0.4,
+   1.9,
+   "The plate slides away"
+  ],
+  [
+   "long",
+   1.9,
+   2.5,
+   "The legs are long, not locked"
+  ],
+  [
+   "return",
+   2.5,
+   5.0,
+   "The plate comes back slowly"
+  ],
+  [
+   "rest",
+   5.0,
+   5.8,
+   "Knees are bent again"
+  ]
+ ],
+ "hold": [
+  "long"
+ ],
+ "touch": [
+  [
+   "pelvis",
+   "seat",
+   "all"
+  ],
+  [
+   "torso",
+   "backrest",
+   "all"
+  ],
+  [
+   "head",
+   "backrest",
+   "all"
+  ],
+  [
+   "foot.L",
+   "plate",
+   "all"
+  ],
+  [
+   "foot.R",
+   "plate",
+   "all"
+  ],
+  [
+   "hand.L",
+   "handle",
+   "all"
+  ],
+  [
+   "hand.R",
+   "handle",
+   "all"
+  ]
+ ],
+ "clear": [],
+ "straight": [],
+ "level": [],
+ "lifts": {},
+ "show": [
+  "head",
+  "hand.L",
+  "foot.L"
+ ],
+ "mistakes": [
+  {
+   "what": "Hips curling off the seat",
+   "check": "touch"
+  },
+  {
+   "what": "Heels coming off the plate",
+   "check": "touch"
+  },
+  {
+   "what": "Locking the knees",
+   "check": "eye"
+  },
+  {
+   "what": "Knees falling together",
+   "check": "eye"
+  }
+ ],
+ "loosen": {},
+ "reasons": {}
+}
